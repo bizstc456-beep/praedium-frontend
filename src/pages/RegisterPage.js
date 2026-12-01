@@ -198,6 +198,7 @@ export default function RegisterPage() {
             <label htmlFor="register-referral-code">{t('register.referralCodeLabel')}</label>
             <input
               id="register-referral-code"
+              className="pd-input"
               type="text"
               value={referralCode}
               onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
