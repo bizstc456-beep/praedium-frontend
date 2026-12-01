@@ -37,7 +37,7 @@ function AnalyticsTracker() {
   const location = useLocation();
   useEffect(() => {
     if (typeof window.gtag === 'function') {
-      window.gtag('config', 'G-8VD7EFE62G', {
+      window.gtag('config', 'G-HGG1R5FCH9', {
         page_path: location.pathname + location.search,
       });
     }

@@ -47,11 +47,30 @@ export default function RegisterPage() {
       // billing status). A direct supabase.auth.signUp() here would create a
       // login with no customer record behind it, and property creation would
       // fail the moment they tried to add their first building.
+      // Picked up from a shared referral link (?ref=CODE), e.g.
+      // https://app.praedium.pro/register?ref=ABCD1234 -- read directly off
+      // the URL rather than via useSearchParams so this doesn't need a new
+      // router hook wired in just for one optional field.
+      const referredByCode = new URLSearchParams(window.location.search).get('ref');
+
       await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name, phone }),
+        body: JSON.stringify({
+          email,
+          password,
+          name,
+          phone,
+          ...(referredByCode ? { referred_by_code: referredByCode } : {}),
+        }),
       });
+
+      // GA4 conversion: the account now exists in the backend regardless of
+      // which branch runs next (immediate sign-in vs. email confirmation),
+      // so this is the one point common to both paths.
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'sign_up', { method: 'email' });
+      }
 
       // Backend creates the account but doesn't hand back a session --
       // sign in immediately so the new landlord lands straight in the app.

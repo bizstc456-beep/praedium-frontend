@@ -20,6 +20,9 @@ export default function SettingsPage() {
   const [resetSent, setResetSent] = useState(false);
   const [savingLanguage, setSavingLanguage] = useState(false);
   const [languageSaved, setLanguageSaved] = useState(false);
+  const [referral, setReferral] = useState(null);
+  const [loadingReferral, setLoadingReferral] = useState(true);
+  const [referralCopied, setReferralCopied] = useState(false);
   useEffect(() => {
     const loadAccount = async () => {
       try {
@@ -44,6 +47,36 @@ export default function SettingsPage() {
     };
     loadAccount();
   }, []);
+  useEffect(() => {
+    const loadReferral = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          setLoadingReferral(false);
+          return;
+        }
+        const data = await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/referral/me`, {
+          headers: { Authorization: `Bearer ${session.access_token}` }
+        });
+        setReferral(data);
+      } catch (err) {
+        console.error('Load referral info error:', err);
+      } finally {
+        setLoadingReferral(false);
+      }
+    };
+    loadReferral();
+  }, []);
+  const handleCopyReferralLink = async () => {
+    if (!referral?.referral_link) return;
+    try {
+      await navigator.clipboard.writeText(referral.referral_link);
+      setReferralCopied(true);
+      setTimeout(() => setReferralCopied(false), 2000);
+    } catch (err) {
+      console.error('Copy referral link error:', err);
+    }
+  };
   const handleSavePhone = async () => {
     setError('');
     setPhoneSaved(false);
@@ -280,6 +313,46 @@ export default function SettingsPage() {
             </p>
           )}
         </section>
+        {!loadingReferral && referral && (
+          <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
+            <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.referralSectionTitle')}</h2>
+            <p style={{ color: '#666' }}>
+              {t('settings.referralSectionDescription')}
+            </p>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+              <input
+                readOnly
+                value={referral.referral_link}
+                onFocus={(e) => e.target.select()}
+                style={{
+                  flex: '1 1 260px',
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  border: '1px solid #ddd',
+                  fontSize: 14,
+                  color: '#333'
+                }}
+              />
+              <button
+                onClick={handleCopyReferralLink}
+                style={{
+                  background: '#1f2937',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: 8,
+                  padding: '10px 20px',
+                  cursor: 'pointer'
+                }}
+              >
+                {referralCopied ? t('settings.referralCopied') : t('settings.referralCopyButton')}
+              </button>
+            </div>
+            <p style={{ color: '#666', fontSize: 14 }}>
+              {t('settings.referralStats', { referred: referral.referred_count, rewarded: referral.rewarded_count })}
+            </p>
+          </section>
+        )}
+
         <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
           <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.exportSectionTitle')}</h2>
           <p style={{ color: '#666' }}>

@@ -5,7 +5,7 @@ import '../styles/cookieConsent.css';
 
 // Must match the Measurement ID used in App.js's AnalyticsTracker and in
 // public/index.html's gtag stub.
-const GA_MEASUREMENT_ID = 'G-8VD7EFE62G';
+const GA_MEASUREMENT_ID = 'G-HGG1R5FCH9';
 const CONSENT_KEY = 'pd-cookie-consent';
 
 // Actually turns GA4 on: loads the real gtag.js script and sends the first
