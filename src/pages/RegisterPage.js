@@ -18,6 +18,12 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [confirmEmailSent, setConfirmEmailSent] = useState(false);
+  // Optional referral code. Pre-filled from a shared link (?ref=CODE) if
+  // there is one, but always visible and editable so someone who was just
+  // told a code can type it in directly.
+  const [referralCode, setReferralCode] = useState(
+    () => new URLSearchParams(window.location.search).get('ref') || ''
+  );
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
@@ -47,11 +53,7 @@ export default function RegisterPage() {
       // billing status). A direct supabase.auth.signUp() here would create a
       // login with no customer record behind it, and property creation would
       // fail the moment they tried to add their first building.
-      // Picked up from a shared referral link (?ref=CODE), e.g.
-      // https://app.praedium.pro/register?ref=ABCD1234 -- read directly off
-      // the URL rather than via useSearchParams so this doesn't need a new
-      // router hook wired in just for one optional field.
-      const referredByCode = new URLSearchParams(window.location.search).get('ref');
+      const referredByCode = referralCode.trim().toUpperCase();
 
       await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/auth/register`, {
         method: 'POST',
@@ -96,7 +98,11 @@ export default function RegisterPage() {
         navigate('/subscribe');
       }
     } catch (err) {
-      setError(err.message || t('register.genericError'));
+      if (err.code === 'invalid_referral_code') {
+        setError(t('register.invalidReferralCode'));
+      } else {
+        setError(err.message || t('register.genericError'));
+      }
     } finally {
       setLoading(false);
     }
@@ -184,6 +190,20 @@ export default function RegisterPage() {
               placeholder="••••••••"
               autoComplete="new-password"
               required
+            />
+          </div>
+          <div className="pd-field">
+            <label htmlFor="register-referral-code">{t('register.referralCodeLabel')}</label>
+            <input
+              id="register-referral-code"
+              type="text"
+              value={referralCode}
+              onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+              placeholder={t('register.referralCodePlaceholder')}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={20}
             />
           </div>
           <div className="pd-field pd-field-checkbox">

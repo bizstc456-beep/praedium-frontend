@@ -30,6 +30,23 @@ export default function PaymentPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Stripe redirects here with ?checkout=success once Checkout actually
+  // completes (see success_url in server.js) -- the one reliable point to
+  // fire the real conversion, since it only happens after a card is on
+  // file, not just on clicking "Start free trial". Strip the param right
+  // after so a page refresh doesn't fire it a second time.
+  useEffect(() => {
+    if (searchParams.get('checkout') === 'success') {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'trial_started');
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete('checkout');
+      window.history.replaceState({}, '', url.pathname + url.search);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const getUserAndPlan = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     setUser(user);

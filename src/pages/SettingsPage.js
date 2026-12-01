@@ -67,14 +67,14 @@ export default function SettingsPage() {
     };
     loadReferral();
   }, []);
-  const handleCopyReferralLink = async () => {
-    if (!referral?.referral_link) return;
+  const handleCopyReferralCode = async () => {
+    if (!referral?.referral_code) return;
     try {
-      await navigator.clipboard.writeText(referral.referral_link);
+      await navigator.clipboard.writeText(referral.referral_code);
       setReferralCopied(true);
       setTimeout(() => setReferralCopied(false), 2000);
     } catch (err) {
-      console.error('Copy referral link error:', err);
+      console.error('Copy referral code error:', err);
     }
   };
   const handleSavePhone = async () => {
@@ -320,21 +320,25 @@ export default function SettingsPage() {
               {t('settings.referralSectionDescription')}
             </p>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-              <input
-                readOnly
-                value={referral.referral_link}
-                onFocus={(e) => e.target.select()}
+              <div
                 style={{
-                  flex: '1 1 260px',
-                  padding: '10px 12px',
+                  flex: '1 1 200px',
+                  padding: '12px 16px',
                   borderRadius: 8,
                   border: '1px solid #ddd',
-                  fontSize: 14,
-                  color: '#333'
+                  background: '#f9f9f9',
+                  fontSize: 20,
+                  fontWeight: 700,
+                  letterSpacing: 2,
+                  fontFamily: 'monospace',
+                  color: '#1f2937',
+                  textAlign: 'center'
                 }}
-              />
+              >
+                {referral.referral_code}
+              </div>
               <button
-                onClick={handleCopyReferralLink}
+                onClick={handleCopyReferralCode}
                 style={{
                   background: '#1f2937',
                   color: 'white',
