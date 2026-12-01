@@ -289,8 +289,8 @@ export default function PaymentPage() {
           </>
         )}
 
-        <div className="pd-trial-badge">{t('payment.trialBadge')}</div>
-        <p className="pd-trial-note">{t('payment.trialNote')}</p>
+        <div className="pd-trial-badge">{t('payment.trialBadge', { days: plan?.trial_days || 30 })}</div>
+        <p className="pd-trial-note">{t('payment.trialNote', { days: plan?.trial_days || 30 })}</p>
 
         <div className="pd-pricing-grid">
           {TIERS.map((tier) => {
@@ -328,7 +328,7 @@ export default function PaymentPage() {
                       ? t('payment.processing')
                       : (plan && plan.has_subscription)
                         ? t('payment.switchToPlan', { planName: t(`payment.tiers.${tier.key}.name`) })
-                        : t('payment.startTrial')}
+                        : t('payment.startTrial', { days: plan?.trial_days || 30 })}
                   </button>
                 )}
               </div>
@@ -348,7 +348,7 @@ export default function PaymentPage() {
           </div>
           <div className="pd-faq-item">
             <h3>{t('payment.faqCardQ')}</h3>
-            <p>{t('payment.faqCardA')}</p>
+            <p>{t('payment.faqCardA', { days: plan?.trial_days || 30 })}</p>
           </div>
           <div className="pd-faq-item">
             <h3>{t('payment.faqChangeQ')}</h3>

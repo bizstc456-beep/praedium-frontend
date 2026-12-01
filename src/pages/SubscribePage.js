@@ -22,6 +22,9 @@ export default function SubscribePage() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [loadingTier, setLoadingTier] = useState(null);
+  // 60 for a landlord who signed up with a referral code, otherwise 30
+  // (decided by the backend, which also applies it at checkout).
+  const [trialDays, setTrialDays] = useState(30);
 
   useEffect(() => {
     checkStatus();
@@ -47,6 +50,7 @@ export default function SubscribePage() {
         navigate('/', { replace: true });
         return;
       }
+      if (data && data.trial_days) setTrialDays(data.trial_days);
     } catch (err) {
       console.error('Error loading plan on subscribe page:', err);
     } finally {
@@ -104,14 +108,14 @@ export default function SubscribePage() {
       <div className="pd-subscribe-panel">
         <div className="pd-pricing-header">
           <h1>{t('subscribe.title')}</h1>
-          <p>{t('subscribe.subtitle')}</p>
+          <p>{t('subscribe.subtitle', { days: trialDays })}</p>
           {user && <p className="pd-pricing-user">{t('payment.signedInAs', { email: user.email })}</p>}
         </div>
 
         <div className="pd-subscribe-free-banner">
           <span className="pd-subscribe-free-emoji" role="img" aria-hidden="true">🎉</span>
           <span>
-            <strong>{t('subscribe.freeBannerTitle')}</strong> {t('subscribe.freeBannerBody')}
+            <strong>{trialDays >= 60 ? t('subscribe.freeBannerTitleReferral') : t('subscribe.freeBannerTitle')}</strong> {t('subscribe.freeBannerBody', { days: trialDays })}
           </span>
         </div>
 

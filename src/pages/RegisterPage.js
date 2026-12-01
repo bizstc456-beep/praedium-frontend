@@ -100,6 +100,8 @@ export default function RegisterPage() {
     } catch (err) {
       if (err.code === 'invalid_referral_code') {
         setError(t('register.invalidReferralCode'));
+      } else if (err.code === 'self_referral') {
+        setError(t('register.selfReferral'));
       } else {
         setError(err.message || t('register.genericError'));
       }
@@ -204,7 +206,11 @@ export default function RegisterPage() {
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={20}
+              aria-describedby="register-referral-code-hint"
             />
+            <p id="register-referral-code-hint" style={{ margin: '6px 0 0', fontSize: 13, color: '#6b6357' }}>
+              {t('register.referralCodeHint')}
+            </p>
           </div>
           <div className="pd-field pd-field-checkbox">
             <label className="pd-checkbox-label">

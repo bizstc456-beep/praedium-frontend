@@ -354,6 +354,14 @@ export default function SettingsPage() {
             <p style={{ color: '#666', fontSize: 14 }}>
               {t('settings.referralStats', { referred: referral.referred_count, rewarded: referral.rewarded_count })}
             </p>
+            <a
+              href="https://praedium.pro/referral/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontSize: 14, color: '#1f2937', fontWeight: 600 }}
+            >
+              {t('settings.referralLearnMore')} →
+            </a>
           </section>
         )}
 
