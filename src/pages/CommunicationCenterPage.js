@@ -4,27 +4,61 @@ import { supabase } from '../utils/supabaseClient';
 import AppShell from '../components/AppShell';
 import { apiRequest } from '../utils/api';
 
-// Quebec landlords typically collect rent on the 1st -- used to fill in the
-// {due_date} / {days_late} placeholders in the SMS templates.
-function nextDueDate() {
+// A tenant's rent is due on the same day of the month their lease started
+// (a lease starting Sep 2 is due on the 2nd), clamped to the month's length
+// so a lease that started on the 31st falls back to the 30th/28th. This is
+// the same rule the server's automatic reminders use, so a reminder typed
+// here never contradicts one Praedium sent on its own. Tenants with no
+// lease start date fall back to the 1st.
+function rentDueDay(tenant) {
+  // lease_start_date comes back as "YYYY-MM-DD". Read the day straight from
+  // the string: new Date("2026-09-02") is midnight UTC, which is still
+  // Sep 1 in Quebec and would put the due day one day early.
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(tenant?.lease_start_date || '');
+  return match ? Number(match[3]) : 1;
+}
+
+function dueDateIn(year, month, dueDay) {
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, Math.min(dueDay, lastDay));
+}
+
+function todayDateOnly() {
   const now = new Date();
-  const due = now.getDate() === 1 ? now : new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  return due.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-function daysLate() {
-  const day = new Date().getDate();
-  return day > 1 ? day - 1 : 0;
+// The next due date from today (today counts if rent is due today).
+function nextDueDate(tenant) {
+  const today = todayDateOnly();
+  const dueDay = rentDueDay(tenant);
+  const thisMonth = dueDateIn(today.getFullYear(), today.getMonth(), dueDay);
+  return thisMonth >= today
+    ? thisMonth
+    : dueDateIn(today.getFullYear(), today.getMonth() + 1, dueDay);
 }
 
-function fillTemplate(template, tenant) {
+// Days since the most recent due date that has already passed.
+function daysLate(tenant) {
+  const today = todayDateOnly();
+  const dueDay = rentDueDay(tenant);
+  let lastDue = dueDateIn(today.getFullYear(), today.getMonth(), dueDay);
+  if (lastDue > today) lastDue = dueDateIn(today.getFullYear(), today.getMonth() - 1, dueDay);
+  return Math.max(0, Math.round((today - lastDue) / 86400000));
+}
+
+function formatLongDate(date, lang) {
+  return date.toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function fillTemplate(template, tenant, lang) {
   const vars = {
     tenant_name: tenant.name,
     rent_amount: ((tenant.rent_amount || 0) / 100).toFixed(2),
-    due_date: nextDueDate(),
-    days_late: String(daysLate()),
+    due_date: formatLongDate(nextDueDate(tenant), lang),
+    days_late: String(daysLate(tenant)),
     amount: ((tenant.pending_amount || tenant.rent_amount || 0) / 100).toFixed(2),
-    payment_date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+    payment_date: formatLongDate(new Date(), lang),
   };
   let text = template.template_text || '';
   Object.entries(vars).forEach(([key, val]) => {
@@ -47,7 +81,7 @@ function formatMessageDate(value) {
 }
 
 export default function CommunicationCenterPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [tenants, setTenants] = useState([]);
   const [messages, setMessages] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -119,7 +153,7 @@ export default function CommunicationCenterPage() {
 
   const handleQuickAction = (tpl) => {
     if (!selectedTenant) return;
-    setMessageText(fillTemplate(tpl, selectedTenant));
+    setMessageText(fillTemplate(tpl, selectedTenant, (i18n.language || 'en').slice(0, 2)));
   };
 
   const handleSend = async (e) => {
