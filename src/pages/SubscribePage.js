@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabaseClient';
 import { apiRequest } from '../utils/api';
+import BrandMark from '../components/BrandMark';
 
 const TIERS = [
   { key: 'starter', price: 39 },
@@ -103,7 +104,7 @@ export default function SubscribePage() {
 
   return (
     <div className="pd-subscribe-page">
-      <div className="pd-subscribe-brand">Praedium</div>
+      <div className="pd-subscribe-brand"><BrandMark size={48} /></div>
 
       <div className="pd-subscribe-panel">
         <div className="pd-pricing-header">

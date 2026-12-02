@@ -4,6 +4,7 @@ import { supabase } from '../utils/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../components/LanguageToggle';
 import '../styles/dashboard.css';
+import BrandMark from '../components/BrandMark';
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
@@ -33,7 +34,7 @@ export default function ForgotPasswordPage() {
     <div className="pd-auth-page">
       <div className="pd-auth-card">
         <div className="pd-auth-top-row">
-          <div className="pd-auth-brand">Praedium</div>
+          <div className="pd-auth-brand"><BrandMark size={38} /></div>
           <LanguageToggle />
         </div>
         <div className="pd-auth-header">

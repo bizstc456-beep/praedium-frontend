@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../components/LanguageToggle';
 import PasswordInput from '../components/PasswordInput';
 import '../styles/dashboard.css';
+import BrandMark from '../components/BrandMark';
 
 // Reached via the landlord's "invite to portal" email. Supabase's invite
 // link, once clicked, establishes a session and fires either SIGNED_IN or
@@ -63,7 +64,7 @@ export default function TenantSetPasswordPage() {
     <div className="pd-auth-page">
       <div className="pd-auth-card">
         <div className="pd-auth-top-row">
-          <div className="pd-auth-brand">Praedium</div>
+          <div className="pd-auth-brand"><BrandMark size={38} /></div>
           <LanguageToggle />
         </div>
         <div className="pd-auth-header">

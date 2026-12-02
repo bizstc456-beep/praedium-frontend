@@ -6,6 +6,7 @@ import LanguageToggle from '../components/LanguageToggle';
 import PasswordInput from '../components/PasswordInput';
 import { apiRequest } from '../utils/api';
 import '../styles/dashboard.css';
+import BrandMark from '../components/BrandMark';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -114,7 +115,7 @@ export default function RegisterPage() {
     <div className="pd-auth-page">
       <div className="pd-auth-card">
         <div className={`pd-auth-top-row${confirmEmailSent ? ' pd-auth-top-row-center' : ''}`}>
-          <div className="pd-auth-brand">Praedium</div>
+          <div className="pd-auth-brand"><BrandMark size={38} /></div>
           <LanguageToggle />
         </div>
         {confirmEmailSent ? (

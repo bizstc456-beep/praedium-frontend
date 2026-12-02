@@ -1945,12 +1945,11 @@
   margin-bottom: 22px;
 }
 
-.pd-auth-brand::before {
-  content: "";
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
-  background: linear-gradient(135deg, #e8bb54 0%, #ad7a2b 100%);
+/* The brand is now the gold "P" logo itself (BrandMark), not a
+   text wordmark with a colored dot in front of it. */
+.pd-auth-brand .pd-brand-mark,
+.pd-subscribe-brand .pd-brand-mark {
+  display: block;
   flex-shrink: 0;
 }
 
@@ -2050,14 +2049,6 @@
   z-index: 1;
 }
 
-.pd-subscribe-brand::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: linear-gradient(135deg, #e8bb54 0%, #ad7a2b 100%);
-  flex-shrink: 0;
-}
 
 .pd-subscribe-panel {
   width: 100%;

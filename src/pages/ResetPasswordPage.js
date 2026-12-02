@@ -6,6 +6,7 @@ import LanguageToggle from '../components/LanguageToggle';
 import PasswordInput from '../components/PasswordInput';
 import { apiRequest } from '../utils/api';
 import '../styles/dashboard.css';
+import BrandMark from '../components/BrandMark';
 
 // Reached via the link in the "reset your password" email. Supabase parses
 // the recovery token out of the URL on load and, once that's done, fires a
@@ -76,7 +77,7 @@ export default function ResetPasswordPage() {
     <div className="pd-auth-page">
       <div className="pd-auth-card">
         <div className="pd-auth-top-row">
-          <div className="pd-auth-brand">Praedium</div>
+          <div className="pd-auth-brand"><BrandMark size={38} /></div>
           <LanguageToggle />
         </div>
         <div className="pd-auth-header">

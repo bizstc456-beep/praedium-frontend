@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { apiRequest } from '../utils/api';
 import LanguageToggle from '../components/LanguageToggle';
 import '../styles/dashboard.css';
+import BrandMark from '../components/BrandMark';
 
 // Public page -- reached from the "cancel deletion" link in the
 // account-deletion-request email, so it works with no session. The token
@@ -55,7 +56,7 @@ export default function CancelDeletionPage() {
     <div className="pd-auth-page">
       <div className="pd-auth-card">
         <div className="pd-auth-top-row">
-          <div className="pd-auth-brand">Praedium</div>
+          <div className="pd-auth-brand"><BrandMark size={38} /></div>
           <LanguageToggle />
         </div>
         {status === 'checking' ? (
