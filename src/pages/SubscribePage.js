@@ -113,7 +113,6 @@ export default function SubscribePage() {
         </div>
 
         <div className="pd-subscribe-free-banner">
-          <span className="pd-subscribe-free-emoji" role="img" aria-hidden="true">🎉</span>
           <span>
             <strong>{trialDays >= 60 ? t('subscribe.freeBannerTitleReferral') : t('subscribe.freeBannerTitle')}</strong> {t('subscribe.freeBannerBody', { days: trialDays })}
           </span>
@@ -146,14 +145,14 @@ export default function SubscribePage() {
                   onClick={() => handleCheckout(tier.key)}
                   disabled={loadingTier !== null}
                 >
-                  {loadingTier === tier.key ? t('payment.processing') : t('payment.startTrial')}
+                  {loadingTier === tier.key ? t('payment.processing') : t('payment.startTrial', { days: trialDays })}
                 </button>
               </div>
             );
           })}
         </div>
 
-        <p className="pd-subscribe-footnote">{t('payment.faqCardA')}</p>
+        <p className="pd-subscribe-footnote">{t('payment.faqCardA', { days: trialDays })}</p>
 
         <div className="pd-subscribe-signout">
           <button onClick={handleSignOut}>{t('subscribe.signOut')}</button>

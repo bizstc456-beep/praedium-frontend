@@ -906,6 +906,9 @@
 
 .pd-btn-block {
   width: 100%;
+  /* padding is inside the 100%, so a full-width button never spills past
+     its card (the auth pages don't set a global border-box) */
+  box-sizing: border-box;
 }
 
 /* consistent action groups: primary action on the right, secondary/danger to its left */
@@ -1965,26 +1968,42 @@
   margin-bottom: 6px;
 }
 
+/* Explicit colors here: the auth page doesn't define the dashboard's
+   --pd-good-* tokens, which left the old icon circle invisible. */
 .pd-auth-confirm-icon {
-  width: 56px;
-  height: 56px;
-  line-height: 56px;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
-  background: var(--pd-good-soft);
-  color: var(--pd-good);
-  font-size: 24px;
-  margin: 4px auto 18px;
+  background: rgba(201, 164, 92, 0.14);
+  color: #a9843f;
+  margin: 10px auto 20px;
 }
 
-.pd-auth-confirm-sent p {
+.pd-auth-confirm-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Two classes so this wins over the generic .pd-auth-header p rule
+   further down, which zeroes the margins and glued the button to the text. */
+.pd-auth-header.pd-auth-confirm-sent h1 {
+  margin-bottom: 10px;
+}
+
+.pd-auth-header.pd-auth-confirm-sent p {
   color: var(--pd-ink2);
   font-size: 14px;
   line-height: 1.6;
-  margin: 10px 0 24px;
-}
-
-.pd-auth-confirm-sent .pd-btn {
-  margin-top: 4px;
+  max-width: 32ch;
+  margin: 0 auto 28px;
 }
 
 /* ---- mandatory plan-selection gate (SubscribePage) ----

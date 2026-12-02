@@ -124,7 +124,9 @@ export default function RegisterPage() {
           // message just reads as clutter / unfinished state. Swap the
           // whole card body for a single centered confirmation instead.
           <div className="pd-auth-header pd-auth-confirm-sent">
-            <div className="pd-auth-confirm-icon" aria-hidden="true">&#9993;</div>
+            <div className="pd-auth-confirm-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></svg>
+            </div>
             <h1>{t('register.checkYourEmailTitle')}</h1>
             <p>{t('register.checkEmailToConfirm')}</p>
             <Link to="/login" className="pd-btn pd-btn-primary pd-btn-block">{t('register.signIn')}</Link>
