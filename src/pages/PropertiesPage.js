@@ -841,7 +841,7 @@ function TenantForm({ form, setForm, onSubmit, onCancel }) {
           </label>
           <select
             id="tenant-rent-due-day"
-            className="pd-input"
+            className="pd-select"
             value={form.rent_due_day}
             onChange={(e) => setForm({
               ...form,
