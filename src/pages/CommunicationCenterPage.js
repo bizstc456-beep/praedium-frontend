@@ -4,16 +4,19 @@ import { supabase } from '../utils/supabaseClient';
 import AppShell from '../components/AppShell';
 import { apiRequest } from '../utils/api';
 
-// A tenant's rent is due on the same day of the month their lease started
-// (a lease starting Sep 2 is due on the 2nd), clamped to the month's length
+// A tenant's rent is due on their rent due day -- set on the tenant, and by
+// default the day of the month their lease started -- clamped to the month's length
 // so a lease that started on the 31st falls back to the 30th/28th. This is
 // the same rule the server's automatic reminders use, so a reminder typed
 // here never contradicts one Praedium sent on its own. Tenants with no
 // lease start date fall back to the 1st.
 function rentDueDay(tenant) {
-  // lease_start_date comes back as "YYYY-MM-DD". Read the day straight from
-  // the string: new Date("2026-09-02") is midnight UTC, which is still
-  // Sep 1 in Quebec and would put the due day one day early.
+  // The tenant's own rent due day when one is set.
+  const stored = Number(tenant?.rent_due_day);
+  if (Number.isInteger(stored) && stored >= 1 && stored <= 31) return stored;
+  // Otherwise the lease start day. lease_start_date comes back as
+  // "YYYY-MM-DD"; read the day straight from the string, since
+  // new Date("2026-09-02") is midnight UTC (still Sep 1 in Quebec).
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(tenant?.lease_start_date || '');
   return match ? Number(match[3]) : 1;
 }

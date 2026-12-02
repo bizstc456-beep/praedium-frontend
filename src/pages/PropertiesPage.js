@@ -17,6 +17,7 @@ const EMPTY_TENANT = {
   rent_amount: '', lease_start_date: '', lease_end_date: '',
   lowest_rent_disclosed_amount: '', lowest_rent_disclosure_note: '',
   is_month_to_month: false, planned_rent_change_date: '',
+  rent_due_day: '', rent_due_day_custom: false,
 };
 
 const EMPTY_PAYMENT = { amount: '', payment_date: '', payment_method: 'e-transfer' };
@@ -42,8 +43,25 @@ async function getSession() {
   return session;
 }
 
+// Day of the month from a "YYYY-MM-DD" date, read from the string itself
+// (new Date("2026-09-02") is midnight UTC, i.e. Sep 1 in Quebec).
+function dayOfDateString(value) {
+  const match = /^\d{4}-\d{2}-(\d{2})/.exec(String(value || ''));
+  return match ? Number(match[1]) : null;
+}
+
+// "2nd" / "2" -- how a due day reads in each language.
+function formatDueDay(day, lang) {
+  if (!day) return '';
+  if (lang === 'fr') return day === 1 ? '1er' : String(day);
+  const mod100 = day % 100;
+  const suffix = mod100 >= 11 && mod100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] || 'th');
+  return `${day}${suffix}`;
+}
+
 export default function PropertiesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.language || 'en').slice(0, 2);
   const [properties, setProperties] = useState([]);
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -272,6 +290,9 @@ export default function PropertiesPage() {
       lowest_rent_disclosure_note: tenant.lowest_rent_disclosure_note || '',
       is_month_to_month: !!tenant.is_month_to_month,
       planned_rent_change_date: toDateInputValue(tenant.planned_rent_change_date),
+      rent_due_day: tenant.rent_due_day || dayOfDateString(tenant.lease_start_date) || '',
+      rent_due_day_custom: !!tenant.rent_due_day
+        && tenant.rent_due_day !== dayOfDateString(tenant.lease_start_date),
     });
     setTenantFormOpen({ propertyId: tenant.property_id, tenantId: tenant.id });
   };
@@ -315,7 +336,8 @@ export default function PropertiesPage() {
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          ...tenantForm,
+          ...(({ rent_due_day_custom, ...rest }) => rest)(tenantForm),
+          rent_due_day: tenantForm.rent_due_day === '' ? null : Number(tenantForm.rent_due_day),
           rent_amount: rentCents,
           lowest_rent_disclosed_amount: lowestRentDisclosedCents,
           lowest_rent_disclosure_note: tenantForm.lowest_rent_disclosure_note || null,
@@ -602,6 +624,9 @@ export default function PropertiesPage() {
                               </div>
                               <div className="pd-prow-city">
                                 {tenant.phone}{tenant.email ? ` · ${tenant.email}` : ''}
+                                {(tenant.rent_due_day || dayOfDateString(tenant.lease_start_date))
+                                  ? ` · ${t('properties.rentDueOnDay', { day: formatDueDay(tenant.rent_due_day || dayOfDateString(tenant.lease_start_date), lang) })}`
+                                  : ''}
                                 {tenant.is_month_to_month
                                   ? ` · ${t('properties.monthToMonthLabel')}`
                                   : (tenant.lease_end_date ? ` · ${t('properties.leaseEndsOn', { date: toDateInputValue(tenant.lease_end_date) })}` : '')}
@@ -777,7 +802,8 @@ function PropertyForm({ form, setForm, onSubmit, onCancel }) {
 }
 
 function TenantForm({ form, setForm, onSubmit, onCancel }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.language || 'en').slice(0, 2);
   return (
     <form onSubmit={onSubmit}>
       <div className="pd-form-row">
@@ -806,8 +832,43 @@ function TenantForm({ form, setForm, onSubmit, onCancel }) {
           <input id="tenant-rent" className="pd-input" type="number" step="0.01" min="0" value={form.rent_amount} onChange={(e) => setForm({ ...form, rent_amount: e.target.value })} placeholder="1850.00" />
         </div>
         <div className="pd-field">
+          <label htmlFor="tenant-rent-due-day">
+            {t('properties.fieldRentDueDay')}
+            <span className="pd-info-tip">
+              <span className="pd-info-icon">i</span>
+              <span className="pd-info-bubble">{t('properties.rentDueDayTip')}</span>
+            </span>
+          </label>
+          <select
+            id="tenant-rent-due-day"
+            className="pd-input"
+            value={form.rent_due_day}
+            onChange={(e) => setForm({
+              ...form,
+              rent_due_day: e.target.value === '' ? '' : Number(e.target.value),
+              rent_due_day_custom: true,
+            })}
+          >
+            <option value="">{t('properties.rentDueDayUnset')}</option>
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+              <option key={day} value={day}>{t('properties.rentDueDayOption', { day: formatDueDay(day, lang) })}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="pd-form-row">
+        <div className="pd-field">
           <label htmlFor="tenant-lease-start">{t('properties.fieldLeaseStart')}</label>
-          <DatePicker id="tenant-lease-start" value={form.lease_start_date} onChange={(d) => setForm({ ...form, lease_start_date: d })} />
+          <DatePicker
+            id="tenant-lease-start"
+            value={form.lease_start_date}
+            onChange={(d) => setForm({
+              ...form,
+              lease_start_date: d,
+              // Follows the lease start until the landlord picks a day themselves.
+              ...(form.rent_due_day_custom ? {} : { rent_due_day: dayOfDateString(d) || '' }),
+            })}
+          />
         </div>
         <div className="pd-field">
           {form.is_month_to_month ? (
