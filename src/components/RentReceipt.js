@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import BrandMark from './BrandMark';
+import { formatUnitLabel } from '../utils/formatUnitLabel';
 
 // Printable rent receipt, shown in a modal. Used by the landlord right after
 // recording a payment and by the tenant from their payment history.
@@ -31,7 +32,7 @@ export default function RentReceipt({ receipt, onClose }) {
     : '—';
   const methodKey = { 'e-transfer': 'eTransfer', cheque: 'cheque', cash: 'cash', card: 'card' }[receipt.payment_method];
   const method = methodKey ? t(`properties.paymentMethods.${methodKey}`) : (receipt.payment_method || '—');
-  const place = [receipt.address, receipt.unit_label ? `${t('receipt.unit')} ${receipt.unit_label}` : null].filter(Boolean).join(' · ');
+  const place = [receipt.address, formatUnitLabel(receipt.unit_label, t('receipt.unit')) || null].filter(Boolean).join(' · ');
 
   return (
     <div className="pd-modal-backdrop pd-receipt-backdrop" role="dialog" aria-modal="true" aria-label={t('receipt.title')} onClick={onClose}>
