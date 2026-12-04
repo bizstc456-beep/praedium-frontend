@@ -315,7 +315,13 @@
       },
       "note": "Line numbers are those of the federal T776. The Quebec TP-128 asks for the same amounts. Only the interest part of mortgage payments is deductible, so if you recorded full payments under Mortgage, use your lender’s interest statement instead. Capital cost allowance and your ownership share aren’t included. Check with your accountant: this is a summary, not tax advice.",
       "noteShort": "Only mortgage interest is deductible, not principal. Capital cost allowance not included. Not tax advice."
-    }
+    },
+    "scanReceipt": "Scan a receipt",
+    "scanning": "Reading receipt…",
+    "scanHint": "Snap a photo or upload a PDF of a receipt and the fields fill themselves in. Check them, then save.",
+    "scanFilled": "Filled from the receipt. Check the amount, date and category before saving.",
+    "scanNoAmount": "We couldn't read a total on this receipt. Fill in the amount by hand.",
+    "scanFailed": "Could not read this receipt. Try a clearer photo, or enter it by hand."
   },
   "properties": {
     "pageTitle": "Properties",
@@ -1081,5 +1087,69 @@
     "emailedTo": "A copy was emailed to {{email}}.",
     "close": "Close",
     "print": "Print / Save as PDF"
+  },
+  "aiInsights": {
+    "menu": "Payment insights",
+    "kicker": "AI insight",
+    "title": "Payment habits",
+    "loading": "Looking at the last 12 months of payments…",
+    "failed": "Could not analyze payments right now.",
+    "labels": {
+      "reliable": "Pays reliably",
+      "mostly_on_time": "Mostly on time",
+      "often_late": "Often late",
+      "insufficient": "Not enough history yet"
+    },
+    "onTime": "On time",
+    "late": "Late",
+    "unpaid": "Missed",
+    "avgLate": "Avg. delay",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "daysLate_one": "{{count}} day late",
+    "daysLate_other": "{{count}} days late",
+    "lastMonths": "Last months",
+    "status": {
+      "on_time": "On time",
+      "unpaid": "No payment recorded"
+    },
+    "partial": "partial",
+    "trend": {
+      "improving": "↗ Getting better over the last 3 months.",
+      "worsening": "↘ More late payments over the last 3 months."
+    },
+    "notEnough": "Record at least two months of rent to see a pattern.",
+    "disclaimer": "Based only on the payments recorded in Praedium. Paid within 2 days of the due date counts as on time.",
+    "close": "Close"
+  },
+  "aiLease": {
+    "menu": "Review a lease",
+    "kicker": "AI lease review",
+    "title": "Lease review",
+    "intro": "Upload the signed lease (PDF or photos). Praedium reads the key terms and flags anything a Quebec landlord should double-check.",
+    "choose": "Choose the lease file",
+    "chooseHint": "PDF, JPG or PNG · up to 15 MB",
+    "reading": "Reading the lease…",
+    "readingHint": "This can take up to a minute for a long lease.",
+    "failed": "Could not review this lease. Try again in a moment.",
+    "toCheck_one": "{{count}} thing to check",
+    "toCheck_other": "{{count}} things to check",
+    "noWarnings": "Nothing important to flag",
+    "mandatoryForm": "Uses the mandatory TAL lease form",
+    "keyTerms": "Key terms found",
+    "tenants": "Tenants",
+    "address": "Dwelling",
+    "start": "Lease start",
+    "end": "Lease end",
+    "indeterminate": "Indeterminate",
+    "rent": "Monthly rent",
+    "dueDay": "Rent due on day",
+    "lowestRent": "Lowest rent, last 12 months (section G)",
+    "services": "Services included",
+    "disclaimer": "A checklist to help you review, not legal advice. For a dispute, check with the TAL or a lawyer.",
+    "another": "Review another file",
+    "useDetails": "Use these details",
+    "close": "Close",
+    "filledHint": "Filled in from the lease review. Check each field, then save."
   }
 }

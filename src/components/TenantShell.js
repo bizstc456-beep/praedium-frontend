@@ -4,6 +4,7 @@ import { supabaseTenant as supabase } from '../utils/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
 import LanguagePrompt from './LanguagePrompt';
+import BrandMark from './BrandMark';
 import { apiRequest } from '../utils/api';
 
 // Sidebar layout for the tenant-facing portal -- deliberately separate from
@@ -69,7 +70,7 @@ export default function TenantShell({ active, children }) {
     <div className="pd-shell pd-shell-tenant">
       {showLanguagePrompt && <LanguagePrompt onSelect={handleLanguageSelect} />}
       <aside className="pd-side">
-        <div className="pd-brand">Praedium</div>
+        <div className="pd-brand pd-brand-with-mark"><BrandMark size={26} /><span>Praedium</span></div>
         <nav className="pd-nav">
           <Link to="/tenant" className={linkClass('rental')}>{t('tenantNav.myRental')}</Link>
           <Link to="/tenant/maintenance" className={linkClass('maintenance')}>{t('tenantNav.maintenance')}</Link>

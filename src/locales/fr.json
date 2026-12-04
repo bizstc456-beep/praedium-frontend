@@ -315,7 +315,13 @@
       },
       "note": "Les numéros de ligne sont ceux du T776 fédéral. Le TP-128 du Québec demande les mêmes montants. Seule la partie intérêts des versements hypothécaires est déductible : si vous avez inscrit les versements complets sous Hypothèque, utilisez plutôt le relevé d’intérêts de votre prêteur. La déduction pour amortissement (DPA) et votre part de propriété ne sont pas incluses. Validez avec votre comptable : ce sommaire n’est pas un avis fiscal.",
       "noteShort": "Seuls les intérêts hypothécaires sont déductibles, pas le capital. DPA non incluse. Pas un avis fiscal."
-    }
+    },
+    "scanReceipt": "Numériser un reçu",
+    "scanning": "Lecture du reçu…",
+    "scanHint": "Prenez une photo ou téléversez le PDF d'un reçu et les champs se remplissent seuls. Vérifiez-les, puis enregistrez.",
+    "scanFilled": "Rempli à partir du reçu. Vérifiez le montant, la date et la catégorie avant d'enregistrer.",
+    "scanNoAmount": "Impossible de lire le total de ce reçu. Entrez le montant à la main.",
+    "scanFailed": "Impossible de lire ce reçu. Essayez une photo plus nette ou entrez-le à la main."
   },
   "properties": {
     "pageTitle": "Propriétés",
@@ -1081,5 +1087,69 @@
     "emailedTo": "Une copie a été envoyée à {{email}}.",
     "close": "Fermer",
     "print": "Imprimer / Enregistrer en PDF"
+  },
+  "aiInsights": {
+    "menu": "Habitudes de paiement",
+    "kicker": "Analyse IA",
+    "title": "Habitudes de paiement",
+    "loading": "Analyse des paiements des 12 derniers mois…",
+    "failed": "Impossible d'analyser les paiements pour le moment.",
+    "labels": {
+      "reliable": "Paie de façon fiable",
+      "mostly_on_time": "Surtout à temps",
+      "often_late": "Souvent en retard",
+      "insufficient": "Pas encore assez d'historique"
+    },
+    "onTime": "À temps",
+    "late": "En retard",
+    "unpaid": "Manqués",
+    "avgLate": "Retard moyen",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "daysLate_one": "{{count}} jour de retard",
+    "daysLate_other": "{{count}} jours de retard",
+    "lastMonths": "Derniers mois",
+    "status": {
+      "on_time": "À temps",
+      "unpaid": "Aucun paiement inscrit"
+    },
+    "partial": "partiel",
+    "trend": {
+      "improving": "↗ En amélioration depuis 3 mois.",
+      "worsening": "↘ Plus de retards depuis 3 mois."
+    },
+    "notEnough": "Inscrivez au moins deux mois de loyer pour voir une tendance.",
+    "disclaimer": "Basé uniquement sur les paiements inscrits dans Praedium. Un paiement reçu dans les 2 jours suivant l'échéance compte comme à temps.",
+    "close": "Fermer"
+  },
+  "aiLease": {
+    "menu": "Analyser un bail",
+    "kicker": "Analyse de bail IA",
+    "title": "Analyse du bail",
+    "intro": "Téléversez le bail signé (PDF ou photos). Praedium en lit les conditions principales et signale ce qu'un propriétaire au Québec devrait revérifier.",
+    "choose": "Choisir le fichier du bail",
+    "chooseHint": "PDF, JPG ou PNG · jusqu'à 15 Mo",
+    "reading": "Lecture du bail…",
+    "readingHint": "Cela peut prendre jusqu'à une minute pour un long bail.",
+    "failed": "Impossible d'analyser ce bail. Réessayez dans un moment.",
+    "toCheck_one": "{{count}} point à vérifier",
+    "toCheck_other": "{{count}} points à vérifier",
+    "noWarnings": "Rien d’important à signaler",
+    "mandatoryForm": "Utilise le formulaire de bail obligatoire du TAL",
+    "keyTerms": "Conditions trouvées",
+    "tenants": "Locataires",
+    "address": "Logement",
+    "start": "Début du bail",
+    "end": "Fin du bail",
+    "indeterminate": "Durée indéterminée",
+    "rent": "Loyer mensuel",
+    "dueDay": "Loyer payable le",
+    "lowestRent": "Loyer le plus bas, 12 derniers mois (section G)",
+    "services": "Services inclus",
+    "disclaimer": "Une liste de vérification pour vous aider, pas un avis juridique. En cas de litige, consultez le TAL ou un avocat.",
+    "another": "Analyser un autre fichier",
+    "useDetails": "Utiliser ces informations",
+    "close": "Fermer",
+    "filledHint": "Rempli à partir de l'analyse du bail. Vérifiez chaque champ, puis enregistrez."
   }
 }

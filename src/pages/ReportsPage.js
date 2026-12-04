@@ -3,6 +3,7 @@ import { supabase } from '../utils/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import AppShell from '../components/AppShell';
 import { apiRequest } from '../utils/api';
+import { prepareFileForAi, AI_TIMEOUT_MS, AI_ACCEPT } from '../utils/aiUpload';
 
 const EXPENSE_CATEGORIES = [
   'repairs',
@@ -220,6 +221,9 @@ export default function ReportsPage() {
 
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
   const [expenseForm, setExpenseForm] = useState(EMPTY_EXPENSE);
+  const [scanning, setScanning] = useState(false);
+  const [scanNote, setScanNote] = useState('');
+  const scanInputRef = useRef(null);
   const [filterProperty, setFilterProperty] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
   const [filterDate, setFilterDate] = useState('');
@@ -304,7 +308,48 @@ export default function ReportsPage() {
   const openExpenseForm = () => {
     setFormError('');
     setExpenseForm({ ...EMPTY_EXPENSE, property_id: properties[0]?.id || '', expense_date: toISODate(new Date()) });
+    setScanNote('');
     setExpenseFormOpen(true);
+  };
+
+  // Reads a receipt photo or PDF with AI and fills in the form. Nothing is
+  // saved until the landlord checks the fields and clicks Save.
+  const scanReceipt = async (e) => {
+    const picked = e.target.files && e.target.files[0];
+    if (scanInputRef.current) scanInputRef.current.value = '';
+    if (!picked) return;
+    setFormError('');
+    setScanNote('');
+    setScanning(true);
+    try {
+      const session = await getSession();
+      if (!session) {
+        setFormError(t('reports.pleaseLogIn'));
+        return;
+      }
+      const file = await prepareFileForAi(picked);
+      const formData = new FormData();
+      formData.append('file', file);
+      const result = await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/expenses/scan-receipt`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        body: formData,
+        timeoutMs: AI_TIMEOUT_MS,
+      });
+      const notes = [result.vendor, result.description].filter(Boolean).join(' - ');
+      setExpenseForm((prev) => ({
+        ...prev,
+        amount: result.amount_cents ? (result.amount_cents / 100).toFixed(2) : prev.amount,
+        expense_date: result.date || prev.expense_date,
+        category: result.category || prev.category,
+        notes: notes || prev.notes,
+      }));
+      setScanNote(result.amount_cents ? t('reports.scanFilled') : t('reports.scanNoAmount'));
+    } catch (err) {
+      setFormError(err.message || t('reports.scanFailed'));
+    } finally {
+      setScanning(false);
+    }
   };
 
   const closeExpenseForm = () => {
@@ -584,8 +629,25 @@ export default function ReportsPage() {
 
       {expenseFormOpen && (
         <div className="pd-card">
-          <h2 className="pd-section-title">{t('reports.newExpense')}</h2>
+          <div className="pd-ai-head">
+            <h2 className="pd-section-title">{t('reports.newExpense')}</h2>
+            <label className={`pd-btn pd-btn-secondary pd-ai-btn${scanning ? ' is-busy' : ''}`} htmlFor="expense-scan-file">
+              <span className="pd-ai-spark" aria-hidden="true">✦</span>
+              {scanning ? t('reports.scanning') : t('reports.scanReceipt')}
+            </label>
+            <input
+              id="expense-scan-file"
+              ref={scanInputRef}
+              type="file"
+              accept={AI_ACCEPT}
+              className="pd-visually-hidden"
+              onChange={scanReceipt}
+              disabled={scanning}
+            />
+          </div>
+          <p className="pd-ai-hint">{t('reports.scanHint')}</p>
           {formError && <div className="pd-alert">{formError}</div>}
+          {scanNote && <div className="pd-ai-note">{scanNote}</div>}
           <form onSubmit={submitExpense}>
             <div className="pd-form-row">
               <div className="pd-field">

@@ -7,6 +7,8 @@ import DatePicker from '../components/DatePicker';
 import { apiRequest } from '../utils/api';
 import { formatUnitLabel } from '../utils/formatUnitLabel';
 import RentReceipt from '../components/RentReceipt';
+import PaymentInsights from '../components/PaymentInsights';
+import LeaseReview from '../components/LeaseReview';
 
 const EMPTY_PROPERTY = {
   address: '', city: '', province: 'QC', postal_code: '',
@@ -90,6 +92,8 @@ export default function PropertiesPage() {
   const [paymentSuccess, setPaymentSuccess] = useState('');
   const [lastReceipt, setLastReceipt] = useState(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [insightsTenant, setInsightsTenant] = useState(null);
+  const [leaseReviewTenant, setLeaseReviewTenant] = useState(null);
 
   // Which "Documents" panel is expanded -- 'property-<id>' or 'tenant-<id>'.
   // Only one open at a time keeps the page from getting cluttered.
@@ -311,7 +315,7 @@ export default function PropertiesPage() {
     setTenantFormOpen({ propertyId: tenant.property_id, copiedFrom: tenant.name });
   };
 
-  const openEditTenantForm = (tenant) => {
+  const openEditTenantForm = (tenant, overrides = null) => {
     setFormError('');
     setTenantForm({
       name: tenant.name || '',
@@ -328,8 +332,26 @@ export default function PropertiesPage() {
       rent_due_day: tenant.rent_due_day || dayOfDateString(tenant.lease_start_date) || '',
       rent_due_day_custom: !!tenant.rent_due_day
         && tenant.rent_due_day !== dayOfDateString(tenant.lease_start_date),
+      ...(overrides || {}),
     });
-    setTenantFormOpen({ propertyId: tenant.property_id, tenantId: tenant.id });
+    setTenantFormOpen({ propertyId: tenant.property_id, tenantId: tenant.id, fromLease: !!overrides });
+  };
+
+  // "Use these details" from the AI lease review: only the terms the review
+  // actually found replace what's in the form; the landlord checks and saves.
+  const applyLeaseReview = (tenant, review) => {
+    const o = {};
+    if (review.unit) o.unit_label = review.unit;
+    if (review.rent_amount) o.rent_amount = Number(review.rent_amount).toFixed(2);
+    if (review.lease_start) o.lease_start_date = review.lease_start;
+    if (review.lease_end) o.lease_end_date = review.lease_end;
+    if (review.lowest_rent_disclosed) o.lowest_rent_disclosed_amount = Number(review.lowest_rent_disclosed).toFixed(2);
+    if (review.rent_due_day) {
+      o.rent_due_day = review.rent_due_day;
+      o.rent_due_day_custom = review.rent_due_day !== dayOfDateString(o.lease_start_date || toDateInputValue(tenant.lease_start_date));
+    }
+    setLeaseReviewTenant(null);
+    openEditTenantForm(tenant, o);
   };
 
   const closeTenantForm = () => {
@@ -555,6 +577,14 @@ export default function PropertiesPage() {
         </p>
       )}
       {receiptOpen && lastReceipt && <RentReceipt receipt={lastReceipt} onClose={() => setReceiptOpen(false)} />}
+      {insightsTenant && <PaymentInsights tenant={insightsTenant} onClose={() => setInsightsTenant(null)} />}
+      {leaseReviewTenant && (
+        <LeaseReview
+          tenant={leaseReviewTenant}
+          onClose={() => setLeaseReviewTenant(null)}
+          onUseDetails={(review) => applyLeaseReview(leaseReviewTenant, review)}
+        />
+      )}
 
       {propertyFormOpen === 'new' && (
         <div className="pd-card">
@@ -657,6 +687,7 @@ export default function PropertiesPage() {
                         {tenantFormOpen?.tenantId === tenant.id ? (
                           <div className="pd-card pd-nested-card">
                             <h2 className="pd-section-title">{t('properties.editTenant')}</h2>
+                            {tenantFormOpen.fromLease && <div className="pd-ai-note">{t('aiLease.filledHint')}</div>}
                             {formError && <div className="pd-alert">{formError}</div>}
                             <TenantForm
                               form={tenantForm}
@@ -704,6 +735,8 @@ export default function PropertiesPage() {
                                   }]),
                                   { label: docsOpenKey === tenantDocsKey ? t('properties.hideDocs') : t('properties.documents'), onClick: () => toggleDocs(tenantDocsKey) },
                                   { label: t('properties.copyLeaseMenu'), onClick: () => openCopyLeaseForm(tenant) },
+                                  { label: `✦ ${t('aiInsights.menu')}`, onClick: () => setInsightsTenant(tenant) },
+                                  { label: `✦ ${t('aiLease.menu')}`, onClick: () => setLeaseReviewTenant(tenant) },
                                   { label: t('properties.deleteTenantMenu'), onClick: () => deleteTenant(tenant), danger: true },
                                 ]}
                               />

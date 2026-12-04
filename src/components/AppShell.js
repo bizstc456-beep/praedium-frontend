@@ -6,6 +6,7 @@ import { ADMIN_EMAILS } from '../utils/adminEmails';
 import { apiRequest } from '../utils/api';
 import LanguageToggle from './LanguageToggle';
 import LanguagePrompt from './LanguagePrompt';
+import BrandMark from './BrandMark';
 import '../styles/dashboard.css';
 
 // Shared sidebar layout for the logged-in app. Wrap a page's content with
@@ -136,7 +137,7 @@ export default function AppShell({ active, wide, children }) {
     <div className="pd-shell">
       {showLanguagePrompt && <LanguagePrompt onSelect={handleLanguageSelect} />}
       <div className="pd-mobile-bar">
-        <div className="pd-brand">Praedium</div>
+        <div className="pd-brand pd-brand-with-mark"><BrandMark size={26} /><span>Praedium</span></div>
         <button
           type="button"
           className="pd-nav-toggle"
@@ -150,7 +151,7 @@ export default function AppShell({ active, wide, children }) {
       </div>
       {navOpen && <div className="pd-nav-backdrop" onClick={closeNav} />}
       <aside className={`pd-side${navOpen ? ' pd-side-open' : ''}`}>
-        <div className="pd-brand">Praedium</div>
+        <div className="pd-brand pd-brand-with-mark"><BrandMark size={26} /><span>Praedium</span></div>
         <nav className="pd-nav">
           {isAdmin && (
             <>
