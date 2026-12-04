@@ -109,8 +109,10 @@ export default function AppShell({ active, wide, children }) {
     return () => clearInterval(id);
   }, [trialEndsAt]);
 
+  // The admin account never pays (the backend already exempts it from
+  // billing checks), so it never sees the trial banner either.
   const trialCountdown = useMemo(() => {
-    if (!trialEndsAt) return null;
+    if (!trialEndsAt || isAdmin) return null;
     const msLeft = new Date(trialEndsAt).getTime() - now;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     if (msLeft > SEVEN_DAYS_MS) return null;
@@ -120,7 +122,7 @@ export default function AppShell({ active, wide, children }) {
     const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
     const minutes = totalMinutes % 60;
     return { expired: false, days, hours, minutes };
-  }, [trialEndsAt, now]);
+  }, [trialEndsAt, now, isAdmin]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
