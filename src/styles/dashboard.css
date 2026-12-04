@@ -3686,3 +3686,35 @@
 .pd-lang-modal-options .pd-btn {
   flex: 1;
 }
+
+/* ---------- Rent receipt (modal + print) ---------- */
+.pd-receipt-modal { max-width: 480px; }
+.pd-receipt { color: var(--pd-ink); }
+.pd-receipt-head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--pd-line); }
+.pd-receipt-kicker { margin: 0; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--pd-accent); }
+.pd-receipt-number { margin: 2px 0 0; font-size: 13px; color: var(--pd-ink2); font-variant-numeric: tabular-nums; }
+.pd-receipt-amount { margin: 18px 0 2px; font-size: 34px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.pd-receipt-date { margin: 0 0 16px; font-size: 13.5px; color: var(--pd-ink2); }
+.pd-receipt-rows { margin: 0; border-top: 1px solid var(--pd-line); }
+.pd-receipt-rows > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--pd-line); font-size: 13.5px; }
+.pd-receipt-rows dt { color: var(--pd-ink2); }
+.pd-receipt-rows dd { margin: 0; text-align: right; font-weight: 500; }
+.pd-receipt-foot { margin: 16px 0 0; font-size: 12px; line-height: 1.5; color: var(--pd-ink2); }
+.pd-receipt-modal .pd-modal-actions { margin-top: 20px; }
+
+@media print {
+  body.pd-printing-receipt * { visibility: hidden !important; }
+  body.pd-printing-receipt .pd-receipt,
+  body.pd-printing-receipt .pd-receipt * { visibility: visible !important; }
+  body.pd-printing-receipt .pd-receipt { position: absolute; left: 0; top: 0; width: 100%; max-width: 520px; padding: 24px; }
+  body.pd-printing-receipt .pd-receipt-actions { display: none !important; }
+  body.pd-printing-receipt .pd-modal-backdrop { background: none; }
+}
+
+/* ---------- Tax-season summary (Reports) ---------- */
+.pd-tax-table td.num, .pd-tax-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pd-tax-table tr.pd-tax-total td { font-weight: 600; border-top: 2px solid var(--pd-line); }
+.pd-tax-line { color: var(--pd-ink2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pd-tax-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--pd-ink2); }
+.pd-link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--pd-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pd-link-btn:hover { color: var(--pd-ink); }

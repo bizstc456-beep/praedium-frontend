@@ -178,7 +178,7 @@
     "referralSectionTitle": "Parrainer un propriétaire",
     "referralSectionDescription": "Partagez votre code. Dès qu’une personne que vous parrainez paie son premier mois, vous recevez un mois gratuit sur votre propre forfait.",
     "referralCopyButton": "Copier le code",
-    "referralCopied": "Copi\u00e9!",
+    "referralCopied": "Copié!",
     "referralStats": "{{referred}} personnes se sont inscrites avec votre code, {{rewarded}} vous ont fait gagner un mois gratuit jusqu’ici.",
     "referralLearnMore": "Comment fonctionne le parrainage",
     "exportSectionDescription": "Téléchargez une copie des données de votre compte.",
@@ -273,6 +273,48 @@
       "net": "Net",
       "byCategory": "Par catégorie de dépense",
       "amount": "Montant"
+    },
+    "exportTransactions": "Exporter les transactions (CSV)",
+    "txCsv": {
+      "date": "Date",
+      "type": "Type",
+      "property": "Immeuble",
+      "unit": "Logement",
+      "tenant": "Locataire",
+      "category": "Catégorie",
+      "method": "Mode de paiement",
+      "notes": "Notes",
+      "receipt": "Reçu",
+      "amount": "Montant",
+      "income": "Revenu",
+      "expense": "Dépense",
+      "rent": "Loyer"
+    },
+    "tax": {
+      "title": "Sommaire pour les impôts",
+      "subtitle": "Revenus et dépenses de location par immeuble, présentés comme les formulaires T776 (fédéral) et TP-128 (Québec).",
+      "yearLabel": "Année d’imposition",
+      "download": "Télécharger le CSV",
+      "loading": "Chargement du sommaire…",
+      "loadError": "Impossible de charger le sommaire pour les impôts.",
+      "total": "Total",
+      "colLine": "Ligne T776",
+      "colItem": "Poste",
+      "grossRents": "Loyers bruts",
+      "totalExpenses": "Total des dépenses",
+      "netIncome": "Revenu net de location (avant DPA)",
+      "csvTitle": "Sommaire Praedium pour les impôts, {{year}}",
+      "lines": {
+        "insurance": "Assurances",
+        "interest": "Intérêts hypothécaires",
+        "management": "Frais de gestion et d’administration",
+        "repairs": "Entretien et réparations",
+        "taxes": "Impôts fonciers",
+        "utilities": "Services publics",
+        "other": "Autres dépenses"
+      },
+      "note": "Les numéros de ligne sont ceux du T776 fédéral. Le TP-128 du Québec demande les mêmes montants. Seule la partie intérêts des versements hypothécaires est déductible : si vous avez inscrit les versements complets sous Hypothèque, utilisez plutôt le relevé d’intérêts de votre prêteur. La déduction pour amortissement (DPA) et votre part de propriété ne sont pas incluses. Validez avec votre comptable : ce sommaire n’est pas un avis fiscal.",
+      "noteShort": "Seuls les intérêts hypothécaires sont déductibles, pas le capital. DPA non incluse. Pas un avis fiscal."
     }
   },
   "properties": {
@@ -406,7 +448,14 @@
     "fieldPlannedRentChangeDate": "Date prévue du changement de loyer (optionnel)",
     "plannedRentChangeDateTip": "Si vous savez déjà quand vous prévoyez augmenter le loyer ou modifier une clause du bail, indiquez-le ici et Praedium suivra la fenêtre d'avis de 1 à 2 mois à partir de cette date. Laissez vide jusqu'à ce que vous décidiez -- vous verrez quand même un rappel qu'aucune date n'est encore fixée.",
     "monthToMonthLabel": "mois en mois",
-    "noticeWindowOpen": "Fenêtre d'avis ouverte"
+    "noticeWindowOpen": "Fenêtre d'avis ouverte",
+    "paymentRecordedEmailed": "Paiement enregistré. Un reçu a été envoyé à {{email}}.",
+    "viewReceipt": "Voir le reçu",
+    "emailReceiptTo": "Envoyer un reçu par courriel à {{email}}",
+    "emailReceiptNoEmail": "Ajoutez un courriel à ce locataire pour envoyer les reçus automatiquement",
+    "copyLeaseMenu": "Copier le bail pour un nouveau locataire",
+    "copyLeaseTitle": "Nouveau locataire (bail copié de {{name}})",
+    "copyLeaseHint": "Le logement, le loyer, le jour d’échéance et les dates du prochain bail sont copiés. Le loyer le plus bas des 12 derniers mois est fixé au loyer actuel : au Québec, le nouveau locataire doit le voir à la section G du bail."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -565,7 +614,9 @@
     "columnAmount": "Montant",
     "columnMethod": "Méthode",
     "columnStatus": "Statut",
-    "statusPaid": "Payé"
+    "statusPaid": "Payé",
+    "columnReceipt": "Reçu",
+    "viewReceipt": "Voir"
   },
   "leaseRenewals": {
     "title": "Renouvellements de bail",
@@ -1016,5 +1067,19 @@
     "learnMore": "En savoir plus",
     "decline": "Refuser",
     "accept": "Accepter"
+  },
+  "receipt": {
+    "title": "Reçu de loyer",
+    "unit": "Logement",
+    "receivedOn": "Reçu le {{date}}",
+    "tenant": "Locataire",
+    "property": "Logement",
+    "method": "Mode de paiement",
+    "receivedBy": "Reçu par",
+    "number": "Numéro de reçu",
+    "footer": "Conservez ce reçu comme preuve de paiement.",
+    "emailedTo": "Une copie a été envoyée à {{email}}.",
+    "close": "Fermer",
+    "print": "Imprimer / Enregistrer en PDF"
   }
 }

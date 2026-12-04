@@ -63,6 +63,142 @@ function presetRange(preset) {
 
 const EMPTY_EXPENSE = { property_id: '', category: 'other', amount: '', expense_date: '', notes: '' };
 
+// Rows of the tax-season summary, in the order of the T776 (federal) and
+// TP-128 (Quebec) rental statements. Line numbers are the T776 ones.
+const TAX_LINES = [
+  { key: 'insurance', line: '8690', categories: ['insurance'] },
+  { key: 'interest', line: '8710', categories: ['mortgage'] },
+  { key: 'management', line: '8871', categories: ['management'] },
+  { key: 'repairs', line: '8960', categories: ['repairs'] },
+  { key: 'taxes', line: '9180', categories: ['taxes'] },
+  { key: 'utilities', line: '9220', categories: ['utilities'] },
+  { key: 'other', line: '9270', categories: ['other'] },
+];
+
+function csvDownload(rows, filename) {
+  const csv = '\ufeff' + rows.map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+// Year-by-year rental income and expenses per property, laid out like the
+// T776 / TP-128 so a landlord (or their accountant) can copy the numbers.
+function TaxSummary({ t }) {
+  const now = new Date();
+  const years = [now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2];
+  const [year, setYear] = useState(now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear());
+  const [data, setData] = useState(null);
+  const [loadingTax, setLoadingTax] = useState(true);
+  const [taxError, setTaxError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoadingTax(true);
+      setTaxError('');
+      try {
+        const session = await getSession();
+        if (!session) return;
+        const result = await apiRequest(
+          `${process.env.REACT_APP_BACKEND_URL}/api/reports/${session.user.id}?start=${year}-01-01&end=${year}-12-31`,
+          { headers: { Authorization: `Bearer ${session.access_token}` } }
+        );
+        if (!cancelled) setData(result);
+      } catch (err) {
+        if (!cancelled) setTaxError(err.message || t('reports.tax.loadError'));
+      } finally {
+        if (!cancelled) setLoadingTax(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [year, t]);
+
+  const props = (data && data.properties) || [];
+  const tx = (data && data.transactions) || [];
+  const sum = (propertyId, filter) => tx
+    .filter((x) => (propertyId === null || x.property_id === propertyId) && filter(x))
+    .reduce((acc, x) => acc + (x.amount || 0), 0);
+  const columns = [...props.map((p) => ({ id: p.id, label: p.address })), ...(props.length > 1 ? [{ id: null, label: t('reports.tax.total') }] : [])];
+  const rentsFor = (id) => sum(id, (x) => x.type === 'income');
+  const lineFor = (id, cats) => sum(id, (x) => x.type === 'expense' && cats.includes(x.category));
+  const expensesFor = (id) => sum(id, (x) => x.type === 'expense');
+  const money = (cents) => formatMoney(cents);
+
+  const downloadCsv = () => {
+    const rows = [[t('reports.tax.csvTitle', { year })], []];
+    rows.push([t('reports.tax.colLine'), t('reports.tax.colItem'), ...columns.map((c) => c.label)]);
+    rows.push(['8141', t('reports.tax.grossRents'), ...columns.map((c) => (rentsFor(c.id) / 100).toFixed(2))]);
+    TAX_LINES.forEach((l) => rows.push([l.line, t(`reports.tax.lines.${l.key}`), ...columns.map((c) => (lineFor(c.id, l.categories) / 100).toFixed(2))]));
+    rows.push(['', t('reports.tax.totalExpenses'), ...columns.map((c) => (expensesFor(c.id) / 100).toFixed(2))]);
+    rows.push(['', t('reports.tax.netIncome'), ...columns.map((c) => ((rentsFor(c.id) - expensesFor(c.id)) / 100).toFixed(2))]);
+    rows.push([]);
+    rows.push([t('reports.tax.noteShort')]);
+    csvDownload(rows, `praedium-tax-summary-${year}.csv`);
+  };
+
+  return (
+    <div className="pd-card" style={{ marginBottom: 28 }}>
+      <div className="pd-page-header-row" style={{ marginBottom: 12 }}>
+        <div>
+          <h2 className="pd-section-title" style={{ margin: 0 }}>{t('reports.tax.title')}</h2>
+          <p className="pd-empty" style={{ margin: '4px 0 0' }}>{t('reports.tax.subtitle')}</p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <select aria-label={t('reports.tax.yearLabel')} className="pd-select" style={{ width: 110 }} value={year} onChange={(e) => setYear(Number(e.target.value))}>
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+          <button type="button" className="pd-btn pd-btn-secondary" onClick={downloadCsv} disabled={!data || props.length === 0}>{t('reports.tax.download')}</button>
+        </div>
+      </div>
+      {taxError && <div className="pd-alert-danger">{taxError}</div>}
+      {loadingTax ? (
+        <p className="pd-empty">{t('reports.tax.loading')}</p>
+      ) : props.length === 0 ? (
+        <p className="pd-empty">{t('reports.noPropertiesYet')}</p>
+      ) : (
+        <div className="pd-table-wrap">
+          <table className="pd-table pd-tax-table">
+            <thead>
+              <tr>
+                <th>{t('reports.tax.colItem')}</th>
+                {columns.map((c) => <th key={c.id || 'total'} className="num">{c.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{t('reports.tax.grossRents')} <span className="pd-tax-line">· 8141</span></td>
+                {columns.map((c) => <td key={c.id || 'total'} className="num">{money(rentsFor(c.id))}</td>)}
+              </tr>
+              {TAX_LINES.map((l) => (
+                <tr key={l.key}>
+                  <td>{t(`reports.tax.lines.${l.key}`)} <span className="pd-tax-line">· {l.line}</span></td>
+                  {columns.map((c) => <td key={c.id || 'total'} className="num">{money(lineFor(c.id, l.categories))}</td>)}
+                </tr>
+              ))}
+              <tr className="pd-tax-total">
+                <td>{t('reports.tax.totalExpenses')}</td>
+                {columns.map((c) => <td key={c.id || 'total'} className="num">{money(expensesFor(c.id))}</td>)}
+              </tr>
+              <tr className="pd-tax-total">
+                <td>{t('reports.tax.netIncome')}</td>
+                {columns.map((c) => <td key={c.id || 'total'} className="num">{money(rentsFor(c.id) - expensesFor(c.id))}</td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="pd-tax-note">{t('reports.tax.note')}</p>
+    </div>
+  );
+}
+
 async function getSession() {
   const { data: { session } } = await supabase.auth.getSession();
   return session;
@@ -237,7 +373,33 @@ export default function ReportsPage() {
     }
   };
 
-  // ---- CSV export ----
+  // ---- CSV exports ----
+
+  // Every payment and expense, line by line, for an accountant or QuickBooks.
+  const exportTransactionsCSV = () => {
+    if (!report || !report.transactions) return;
+    const rows = [[
+      t('reports.txCsv.date'), t('reports.txCsv.type'), t('reports.txCsv.property'), t('reports.txCsv.unit'),
+      t('reports.txCsv.tenant'), t('reports.txCsv.category'), t('reports.txCsv.method'), t('reports.txCsv.notes'),
+      t('reports.txCsv.receipt'), t('reports.txCsv.amount'),
+    ]];
+    report.transactions.forEach((x) => {
+      const income = x.type === 'income';
+      rows.push([
+        x.date,
+        income ? t('reports.txCsv.income') : t('reports.txCsv.expense'),
+        x.address || '',
+        x.unit_label || '',
+        x.tenant_name || '',
+        income ? t('reports.txCsv.rent') : categoryLabel(x.category, t),
+        x.method || '',
+        x.notes || '',
+        x.receipt_number || '',
+        ((income ? 1 : -1) * (x.amount || 0) / 100).toFixed(2),
+      ]);
+    });
+    csvDownload(rows, `praedium-transactions-${start}-to-${end}.csv`);
+  };
 
   const exportCSV = () => {
     if (!report) return;
@@ -294,7 +456,10 @@ export default function ReportsPage() {
           <h1>{t('reports.pageTitle')}</h1>
           <p>{t('reports.pageSubtitle')}</p>
         </div>
-        <button className="pd-btn pd-btn-secondary" onClick={exportCSV} disabled={!report}>{t('reports.exportCsv')}</button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button className="pd-btn pd-btn-secondary" onClick={exportCSV} disabled={!report}>{t('reports.exportCsv')}</button>
+          <button className="pd-btn pd-btn-secondary" onClick={exportTransactionsCSV} disabled={!report || !report.transactions}>{t('reports.exportTransactions')}</button>
+        </div>
       </div>
 
       <div className="pd-card">
@@ -388,6 +553,8 @@ export default function ReportsPage() {
           )}
         </>
       )}
+
+      <TaxSummary t={t} />
 
       <div className="pd-page-header-row">
         <h2 className="pd-section-title" style={{ margin: 0 }}>{t('reports.expensesHeading')}</h2>

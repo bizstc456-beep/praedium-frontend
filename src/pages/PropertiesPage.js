@@ -6,6 +6,7 @@ import KebabMenu from '../components/KebabMenu';
 import DatePicker from '../components/DatePicker';
 import { apiRequest } from '../utils/api';
 import { formatUnitLabel } from '../utils/formatUnitLabel';
+import RentReceipt from '../components/RentReceipt';
 
 const EMPTY_PROPERTY = {
   address: '', city: '', province: 'QC', postal_code: '',
@@ -20,7 +21,16 @@ const EMPTY_TENANT = {
   rent_due_day: '', rent_due_day_custom: false,
 };
 
-const EMPTY_PAYMENT = { amount: '', payment_date: '', payment_method: 'e-transfer' };
+const EMPTY_PAYMENT = { amount: '', payment_date: '', payment_method: 'e-transfer', send_receipt: true };
+
+// "YYYY-MM-DD" + n days / years, worked on the string's own calendar date
+// (no time zone shift).
+function shiftDateString(value, { days = 0, years = 0 } = {}) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+  if (!m) return '';
+  const d = new Date(Date.UTC(Number(m[1]) + years, Number(m[2]) - 1, Number(m[3]) + days));
+  return d.toISOString().slice(0, 10);
+}
 
 const PROPERTY_TYPES = ['single-family', 'duplex', 'triplex', 'fourplex', 'condo', 'other'];
 
@@ -78,6 +88,8 @@ export default function PropertiesPage() {
   const [paymentForm, setPaymentForm] = useState(EMPTY_PAYMENT);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState('');
+  const [lastReceipt, setLastReceipt] = useState(null);
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
   // Which "Documents" panel is expanded -- 'property-<id>' or 'tenant-<id>'.
   // Only one open at a time keeps the page from getting cluttered.
@@ -276,6 +288,29 @@ export default function PropertiesPage() {
     setTenantFormOpen({ propertyId });
   };
 
+  // Copy a lease for the next tenant of the same unit: unit, rent, due day
+  // and a lease starting the day after the current one ends. In Quebec the new
+  // lease must state the lowest rent paid in the last 12 months (section G),
+  // so the outgoing tenant's rent is pre-filled there.
+  const openCopyLeaseForm = (tenant) => {
+    setFormError('');
+    const start = tenant.lease_end_date && !tenant.is_month_to_month
+      ? shiftDateString(toDateInputValue(tenant.lease_end_date), { days: 1 })
+      : '';
+    const end = start ? shiftDateString(start, { years: 1, days: -1 }) : '';
+    setTenantForm({
+      ...EMPTY_TENANT,
+      unit_label: tenant.unit_label || '',
+      rent_amount: tenant.rent_amount ? (tenant.rent_amount / 100).toFixed(2) : '',
+      lease_start_date: start,
+      lease_end_date: end,
+      lowest_rent_disclosed_amount: tenant.rent_amount ? (tenant.rent_amount / 100).toFixed(2) : '',
+      rent_due_day: tenant.rent_due_day || dayOfDateString(start) || '',
+      rent_due_day_custom: !!tenant.rent_due_day && tenant.rent_due_day !== dayOfDateString(start),
+    });
+    setTenantFormOpen({ propertyId: tenant.property_id, copiedFrom: tenant.name });
+  };
+
   const openEditTenantForm = (tenant) => {
     setFormError('');
     setTenantForm({
@@ -401,7 +436,9 @@ export default function PropertiesPage() {
       amount: (defaultAmount / 100).toFixed(2),
       payment_date: new Date().toISOString().slice(0, 10),
       payment_method: 'e-transfer',
+      send_receipt: !!tenant.email,
     });
+    setLastReceipt(null);
     setPaymentFormOpen(tenant.id);
   };
 
@@ -429,7 +466,7 @@ export default function PropertiesPage() {
         return;
       }
 
-      await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/payments/mark-paid`, {
+      const result = await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/payments/mark-paid`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -440,10 +477,14 @@ export default function PropertiesPage() {
           amount: Math.round(Number(paymentForm.amount) * 100),
           payment_date: paymentForm.payment_date,
           payment_method: paymentForm.payment_method,
+          send_receipt: !!paymentForm.send_receipt,
         }),
       });
 
-      setPaymentSuccess(t('properties.paymentRecorded'));
+      setLastReceipt(result && result.receipt ? result.receipt : null);
+      setPaymentSuccess(result?.receipt?.emailed_to
+        ? t('properties.paymentRecordedEmailed', { email: result.receipt.emailed_to })
+        : t('properties.paymentRecorded'));
       setPaymentFormOpen(null);
       await loadData();
     } catch (err) {
@@ -502,7 +543,18 @@ export default function PropertiesPage() {
         <button className="pd-btn pd-btn-primary" onClick={openNewPropertyForm}>{t('properties.addProperty')}</button>
       </div>
 
-      {paymentSuccess && <p className="pd-success-text">{paymentSuccess}</p>}
+      {paymentSuccess && (
+        <p className="pd-success-text">
+          {paymentSuccess}
+          {lastReceipt && (
+            <>
+              {' '}
+              <button type="button" className="pd-link-btn" onClick={() => setReceiptOpen(true)}>{t('properties.viewReceipt')}</button>
+            </>
+          )}
+        </p>
+      )}
+      {receiptOpen && lastReceipt && <RentReceipt receipt={lastReceipt} onClose={() => setReceiptOpen(false)} />}
 
       {propertyFormOpen === 'new' && (
         <div className="pd-card">
@@ -580,7 +632,10 @@ export default function PropertiesPage() {
 
               {tenantFormOpen?.propertyId === p.id && !tenantFormOpen.tenantId && (
                 <div className="pd-card pd-nested-card">
-                  <h2 className="pd-section-title">{t('properties.newTenant')}</h2>
+                  <h2 className="pd-section-title">
+                    {tenantFormOpen.copiedFrom ? t('properties.copyLeaseTitle', { name: tenantFormOpen.copiedFrom }) : t('properties.newTenant')}
+                  </h2>
+                  {tenantFormOpen.copiedFrom && <p className="pd-empty" style={{ marginTop: -6, marginBottom: 12 }}>{t('properties.copyLeaseHint')}</p>}
                   {formError && <div className="pd-alert">{formError}</div>}
                   <TenantForm
                     form={tenantForm}
@@ -648,6 +703,7 @@ export default function PropertiesPage() {
                                     title: !tenant.email ? t('properties.addEmailFirst') : t('properties.sendPortalInvite'),
                                   }]),
                                   { label: docsOpenKey === tenantDocsKey ? t('properties.hideDocs') : t('properties.documents'), onClick: () => toggleDocs(tenantDocsKey) },
+                                  { label: t('properties.copyLeaseMenu'), onClick: () => openCopyLeaseForm(tenant) },
                                   { label: t('properties.deleteTenantMenu'), onClick: () => deleteTenant(tenant), danger: true },
                                 ]}
                               />
@@ -723,6 +779,18 @@ export default function PropertiesPage() {
                                     <option value="card">{t('properties.paymentMethods.card')}</option>
                                   </select>
                                 </div>
+                              </div>
+                              <div className="pd-field-checkbox">
+                                <label className="pd-checkbox-label" htmlFor="payment-send-receipt">
+                                  <input
+                                    id="payment-send-receipt"
+                                    type="checkbox"
+                                    checked={!!paymentForm.send_receipt && !!tenant.email}
+                                    disabled={!tenant.email}
+                                    onChange={(e) => setPaymentForm({ ...paymentForm, send_receipt: e.target.checked })}
+                                  />
+                                  <span>{tenant.email ? t('properties.emailReceiptTo', { email: tenant.email }) : t('properties.emailReceiptNoEmail')}</span>
+                                </label>
                               </div>
                               <div className="pd-form-actions">
                                 <button type="submit" className="pd-btn pd-btn-primary" disabled={isSubmittingPayment}>

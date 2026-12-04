@@ -273,6 +273,48 @@
       "net": "Net",
       "byCategory": "By expense category",
       "amount": "Amount"
+    },
+    "exportTransactions": "Export transactions (CSV)",
+    "txCsv": {
+      "date": "Date",
+      "type": "Type",
+      "property": "Property",
+      "unit": "Unit",
+      "tenant": "Tenant",
+      "category": "Category",
+      "method": "Payment method",
+      "notes": "Notes",
+      "receipt": "Receipt",
+      "amount": "Amount",
+      "income": "Income",
+      "expense": "Expense",
+      "rent": "Rent"
+    },
+    "tax": {
+      "title": "Tax-season summary",
+      "subtitle": "Rental income and expenses per property, laid out like the T776 (federal) and TP-128 (Quebec) forms.",
+      "yearLabel": "Tax year",
+      "download": "Download CSV",
+      "loading": "Loading the tax summary…",
+      "loadError": "Could not load the tax summary.",
+      "total": "Total",
+      "colLine": "T776 line",
+      "colItem": "Item",
+      "grossRents": "Gross rents",
+      "totalExpenses": "Total expenses",
+      "netIncome": "Net rental income (before CCA)",
+      "csvTitle": "Praedium tax-season summary, {{year}}",
+      "lines": {
+        "insurance": "Insurance",
+        "interest": "Mortgage interest",
+        "management": "Management and administration fees",
+        "repairs": "Repairs and maintenance",
+        "taxes": "Property taxes",
+        "utilities": "Utilities",
+        "other": "Other expenses"
+      },
+      "note": "Line numbers are those of the federal T776. The Quebec TP-128 asks for the same amounts. Only the interest part of mortgage payments is deductible, so if you recorded full payments under Mortgage, use your lender’s interest statement instead. Capital cost allowance and your ownership share aren’t included. Check with your accountant: this is a summary, not tax advice.",
+      "noteShort": "Only mortgage interest is deductible, not principal. Capital cost allowance not included. Not tax advice."
     }
   },
   "properties": {
@@ -406,7 +448,14 @@
     "fieldPlannedRentChangeDate": "Planned rent change date (optional)",
     "plannedRentChangeDateTip": "If you already know when you plan to raise the rent or change a lease term, set it here and Praedium will track the 1-2 month notice window counting back from it. Leave it blank until you decide -- you'll still see a reminder that no date is set yet.",
     "monthToMonthLabel": "month-to-month",
-    "noticeWindowOpen": "Notice window open"
+    "noticeWindowOpen": "Notice window open",
+    "paymentRecordedEmailed": "Payment recorded. A receipt was emailed to {{email}}.",
+    "viewReceipt": "View receipt",
+    "emailReceiptTo": "Email a receipt to {{email}}",
+    "emailReceiptNoEmail": "Add an email to this tenant to send receipts automatically",
+    "copyLeaseMenu": "Copy lease for a new tenant",
+    "copyLeaseTitle": "New tenant (lease copied from {{name}})",
+    "copyLeaseHint": "Unit, rent, due day and the next lease dates are copied. The lowest rent of the last 12 months is set to the current rent: in Quebec, the new tenant must see it in section G of the lease."
   },
   "notFound": {
     "title": "Page not found",
@@ -565,7 +614,9 @@
     "columnAmount": "Amount",
     "columnMethod": "Method",
     "columnStatus": "Status",
-    "statusPaid": "Paid"
+    "statusPaid": "Paid",
+    "columnReceipt": "Receipt",
+    "viewReceipt": "View"
   },
   "leaseRenewals": {
     "title": "Lease Renewals",
@@ -1016,5 +1067,19 @@
     "learnMore": "Learn more",
     "decline": "Decline",
     "accept": "Accept"
+  },
+  "receipt": {
+    "title": "Rent receipt",
+    "unit": "Unit",
+    "receivedOn": "Received on {{date}}",
+    "tenant": "Tenant",
+    "property": "Property",
+    "method": "Payment method",
+    "receivedBy": "Received by",
+    "number": "Receipt number",
+    "footer": "Keep this receipt as proof of payment.",
+    "emailedTo": "A copy was emailed to {{email}}.",
+    "close": "Close",
+    "print": "Print / Save as PDF"
   }
 }

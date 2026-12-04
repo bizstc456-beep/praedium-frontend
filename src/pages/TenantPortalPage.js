@@ -3,6 +3,7 @@ import { supabaseTenant as supabase } from '../utils/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import TenantShell from '../components/TenantShell';
 import { apiRequest } from '../utils/api';
+import RentReceipt from '../components/RentReceipt';
 
 function formatMoney(cents) {
   const amount = (cents || 0) / 100;
@@ -23,6 +24,8 @@ export default function TenantPortalPage() {
   const [tenant, setTenant] = useState(null);
   const [property, setProperty] = useState(null);
   const [payments, setPayments] = useState([]);
+  const [landlordName, setLandlordName] = useState(null);
+  const [openReceipt, setOpenReceipt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -48,6 +51,7 @@ export default function TenantPortalPage() {
 
       setTenant(meData.tenant);
       setProperty(meData.property);
+      setLandlordName(meData.landlord_name || null);
       setPayments(paymentsData.payments || []);
     } catch (err) {
       console.error('Error loading tenant portal:', err);
@@ -119,6 +123,7 @@ export default function TenantPortalPage() {
                     <th>{t('tenantPortal.columnAmount')}</th>
                     <th>{t('tenantPortal.columnMethod')}</th>
                     <th>{t('tenantPortal.columnStatus')}</th>
+                    <th>{t('tenantPortal.columnReceipt')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -132,6 +137,26 @@ export default function TenantPortalPage() {
                           {p.status === 'paid' ? t('tenantPortal.statusPaid') : p.status}
                         </span>
                       </td>
+                      <td data-label={t('tenantPortal.columnReceipt')}>
+                        {p.status === 'paid' ? (
+                          <button
+                            type="button"
+                            className="pd-link-btn"
+                            onClick={() => setOpenReceipt({
+                              receipt_number: p.receipt_number,
+                              amount: p.amount,
+                              payment_date: p.payment_date || p.created_at,
+                              payment_method: p.payment_method,
+                              tenant_name: tenant.name,
+                              landlord_name: landlordName,
+                              address: property ? property.address : null,
+                              unit_label: tenant.unit_label,
+                            })}
+                          >
+                            {t('tenantPortal.viewReceipt')}
+                          </button>
+                        ) : '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -140,6 +165,7 @@ export default function TenantPortalPage() {
           )}
         </>
       )}
+      {openReceipt && <RentReceipt receipt={openReceipt} onClose={() => setOpenReceipt(null)} />}
     </TenantShell>
   );
 }
