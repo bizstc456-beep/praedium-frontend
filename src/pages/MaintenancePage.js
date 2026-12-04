@@ -486,11 +486,10 @@ export default function MaintenancePage() {
                         </td>
                         <td>{formatDate(r.created_at)}</td>
                         <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <span className={`pd-badge ${meta.badge}`} style={{ minWidth: 92, textAlign: 'center' }}>{t(`maintenance.status.${meta.value}`)}</span>
+                          {/* The coloured status pill is itself the dropdown. */}
+                          <span className={`pd-badge pd-status-pill ${meta.badge}`}>
                             <select
-                              className="pd-select"
-                              style={{ width: 140, padding: '4px 28px 4px 8px', fontSize: 12.5 }}
+                              aria-label={t('maintenance.tableStatus')}
                               value={r.status}
                               disabled={updatingId === r.id}
                               onChange={(e) => updateStatus(r, e.target.value)}
@@ -499,12 +498,12 @@ export default function MaintenancePage() {
                                 <option key={s.value} value={s.value}>{t(`maintenance.status.${s.value}`)}</option>
                               ))}
                             </select>
-                          </div>
+                          </span>
                         </td>
                         <td>
                           <select
                             className="pd-select"
-                            style={{ width: 160, padding: '4px 28px 4px 8px', fontSize: 12.5 }}
+                            style={{ width: '100%', minWidth: 130, maxWidth: 170, padding: '4px 28px 4px 8px', fontSize: 12.5 }}
                             value={r.vendor_id || ''}
                             disabled={assigningVendorId === r.id || vendors.length === 0}
                             onChange={(e) => assignVendor(r, e.target.value)}

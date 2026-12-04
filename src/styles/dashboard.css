@@ -3718,3 +3718,35 @@
 .pd-tax-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--pd-ink2); }
 .pd-link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--pd-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pd-link-btn:hover { color: var(--pd-ink); }
+
+/* Maintenance: the status pill doubles as its own dropdown */
+.pd-badge.pd-status-pill { position: relative; padding: 0; }
+.pd-status-pill select {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 6px 28px 6px 12px;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.pd-status-pill::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.pd-status-pill select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pd-status-pill select:disabled { cursor: progress; opacity: .6; }
+.pd-status-pill select option { color: var(--pd-ink); background: var(--pd-card); font-weight: 500; }
