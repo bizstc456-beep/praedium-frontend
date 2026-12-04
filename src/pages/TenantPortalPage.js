@@ -14,10 +14,18 @@ function formatMoney(cents) {
   return `${sign}${parts[0]},${parts[1]}$`;
 }
 
+// A "YYYY-MM-DD" date is a calendar day, not a moment: new Date("2026-12-04")
+// is midnight UTC, which shows as Dec 3 in Quebec. Read the day from the
+// string itself so the date never shifts.
 function formatDate(value) {
   if (!value) return '—';
-  return new Date(value).toLocaleDateString();
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-CA');
 }
+
+const METHOD_KEYS = { 'e-transfer': 'eTransfer', cheque: 'cheque', cash: 'cash', card: 'card' };
 
 export default function TenantPortalPage() {
   const { t } = useTranslation();
@@ -131,7 +139,7 @@ export default function TenantPortalPage() {
                     <tr key={p.id}>
                       <td data-label={t('tenantPortal.columnDate')}>{formatDate(p.payment_date || p.created_at)}</td>
                       <td data-label={t('tenantPortal.columnAmount')}>{formatMoney(p.amount)}</td>
-                      <td data-label={t('tenantPortal.columnMethod')}>{p.payment_method || '-'}</td>
+                      <td data-label={t('tenantPortal.columnMethod')}>{METHOD_KEYS[p.payment_method] ? t(`properties.paymentMethods.${METHOD_KEYS[p.payment_method]}`) : (p.payment_method || '—')}</td>
                       <td data-label={t('tenantPortal.columnStatus')}>
                         <span className={`pd-badge ${p.status === 'paid' ? 'good' : 'warn'}`}>
                           {p.status === 'paid' ? t('tenantPortal.statusPaid') : p.status}
