@@ -3840,3 +3840,43 @@
   .pd-ai-stats { grid-template-columns: repeat(2, 1fr); }
   .pd-ai-modal { padding: 22px 18px; }
 }
+
+/* ---------- Lease renewal toolkit ---------- */
+.pd-renewal-modal { max-width: 640px; }
+.pd-field-hint { display: block; margin-top: 5px; font-size: 12px; color: var(--pd-ink2); }
+.pd-renewal-result {
+  margin: 4px 0 0; padding: 14px 16px; border-radius: 12px;
+  border: 1px solid var(--pd-line); background: var(--pd-bg);
+}
+.pd-renewal-result-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--pd-line); }
+.pd-renewal-result-head span { font-size: 12.5px; color: var(--pd-ink2); flex-basis: 100%; }
+.pd-renewal-result-head strong { font-size: 26px; font-weight: 600; color: var(--pd-ink); font-variant-numeric: tabular-nums; }
+.pd-renewal-result-head em { font-style: normal; font-size: 13px; color: var(--pd-accent); font-variant-numeric: tabular-nums; }
+.pd-renewal-result dl { margin: 8px 0 0; }
+.pd-renewal-result dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 13px; }
+.pd-renewal-result dt { color: var(--pd-ink2); }
+.pd-renewal-result dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--pd-ink); }
+.pd-renewal-modal textarea.pd-input { resize: vertical; min-height: 56px; font: inherit; }
+.pd-notice-paper {
+  border: 1px solid var(--pd-line); border-radius: 10px; background: #fff;
+  padding: 26px 24px; margin: 6px 0 14px; max-height: 58vh; overflow-y: auto;
+}
+.pd-renewal-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 200px; }
+.pd-renewal-response { min-width: 190px; padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+.pd-renewal-follow { margin: 0; max-width: 280px; font-size: 12px; line-height: 1.45; color: var(--pd-ink2); }
+.pd-renewal-follow.good { color: var(--pd-good); }
+.pd-renewal-follow.warn { color: var(--pd-warn); font-weight: 600; }
+.pd-link-btn:disabled { opacity: .5; cursor: default; }
+
+@media print {
+  body.pd-printing-notice * { visibility: hidden !important; }
+  body.pd-printing-notice .pd-notice-paper,
+  body.pd-printing-notice .pd-notice-paper * { visibility: visible !important; }
+  body.pd-printing-notice .pd-notice-paper {
+    position: absolute; left: 0; top: 0; width: 100%;
+    max-height: none; overflow: visible; border: 0; padding: 0; margin: 0;
+  }
+  body.pd-printing-notice .pd-notice-actions { display: none !important; }
+  body.pd-printing-notice .pd-modal-backdrop { background: none; }
+  body.pd-printing-notice .pd-modal { box-shadow: none; border: 0; max-height: none; overflow: visible; }
+}

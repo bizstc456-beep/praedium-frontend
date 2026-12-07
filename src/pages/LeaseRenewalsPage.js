@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AppShell from '../components/AppShell';
 import { apiRequest } from '../utils/api';
 import { formatUnitLabel } from '../utils/formatUnitLabel';
+import RenewalNotice from '../components/RenewalNotice';
 
 const STATUS_META = {
   upcoming: { labelKey: 'leaseRenewals.statusUpcoming', badge: 'neutral' },
@@ -14,9 +15,17 @@ const STATUS_META = {
   month_to_month_date_passed: { labelKey: 'leaseRenewals.statusMonthToMonthDatePassed', badge: 'neutral' },
 };
 
-function formatDate(value) {
+// "YYYY-MM-DD" dates are shown as that calendar day (no time zone shift);
+// full timestamps use the browser's local day.
+function formatDate(value, locale) {
   if (!value) return '—';
-  return new Date(value).toLocaleDateString();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(value);
+  return d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatMoney(cents, locale) {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'CAD' }).format((cents || 0) / 100);
 }
 
 async function getSession() {
@@ -25,8 +34,10 @@ async function getSession() {
 }
 
 export default function LeaseRenewalsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = (i18n.language || 'en').slice(0, 2) === 'fr' ? 'fr-CA' : 'en-CA';
   const [renewals, setRenewals] = useState([]);
+  const [noticeFor, setNoticeFor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
@@ -103,6 +114,54 @@ export default function LeaseRenewalsPage() {
     }
   };
 
+  const applyRenewal = (tenantId, fields) => {
+    setRenewals((prev) => prev.map((r) => (r.tenant_id === tenantId ? { ...r, ...fields } : r)));
+  };
+
+  const setResponse = async (renewal, response) => {
+    setUpdatingId(renewal.tenant_id);
+    setError('');
+    try {
+      const session = await getSession();
+      if (!session) {
+        setError(t('leaseRenewals.pleaseLogIn'));
+        return;
+      }
+      const data = await apiRequest(
+        `${process.env.REACT_APP_BACKEND_URL}/api/tenants/${renewal.tenant_id}/renewal-response`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ response: response || null }),
+        }
+      );
+      applyRenewal(renewal.tenant_id, data.renewal);
+    } catch (err) {
+      setError(err.message || t('leaseRenewals.updateFailed'));
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  // One line telling the landlord where the renewal stands and what's next.
+  const followUpText = (r) => {
+    const f = r.follow_up;
+    if (!f) return null;
+    if (f.stage === 'waiting') return { tone: '', text: t('leaseRenewals.followWaiting', { date: formatDate(f.answer_by, locale) }) };
+    if (f.stage === 'deemed_accepted') return { tone: 'good', text: t('leaseRenewals.followDeemed') };
+    if (f.stage === 'accepted') {
+      return {
+        tone: 'good',
+        text: r.renewal_new_rent && r.renewal_effective_date
+          ? t('leaseRenewals.followAccepted', { rent: formatMoney(r.renewal_new_rent, locale), date: formatDate(r.renewal_effective_date, locale) })
+          : t('leaseRenewals.followAcceptedNoRent'),
+      };
+    }
+    if (f.stage === 'refused') return { tone: 'warn', text: t('leaseRenewals.followRefused', { date: formatDate(f.tal_deadline, locale) }) };
+    if (f.stage === 'leaving') return { tone: '', text: t('leaseRenewals.followLeaving') };
+    return null;
+  };
+
   const visible = filter === 'attention'
     ? renewals.filter((r) => !r.renewal_notice_sent_at && (r.status === 'in_window' || r.status === 'window_passed'))
     : renewals;
@@ -125,6 +184,13 @@ export default function LeaseRenewalsPage() {
       </div>
 
       {error && <div className="pd-alert-danger">{error}</div>}
+      {noticeFor && (
+        <RenewalNotice
+          renewal={noticeFor}
+          onClose={() => setNoticeFor(null)}
+          onSaved={applyRenewal}
+        />
+      )}
 
       <div className="pd-card" style={{ marginBottom: 20 }}>
         <div className="pd-range-presets">
@@ -181,39 +247,67 @@ export default function LeaseRenewalsPage() {
                           {t('leaseRenewals.monthToMonth')}
                           {r.planned_rent_change_date && (
                             <div className="pd-prow-city" style={{ marginTop: 2 }}>
-                              {t('leaseRenewals.plannedChangeOn', { date: formatDate(r.planned_rent_change_date) })}
+                              {t('leaseRenewals.plannedChangeOn', { date: formatDate(r.planned_rent_change_date, locale) })}
                             </div>
                           )}
                         </>
                       ) : (
-                        formatDate(r.lease_end_date)
+                        formatDate(r.lease_end_date, locale)
                       )}
                     </td>
                     <td>
-                      {formatDate(r.window_start)} – {formatDate(r.window_end)}
+                      {formatDate(r.window_start, locale)} – {formatDate(r.window_end, locale)}
                       <div className="pd-prow-city" style={{ marginTop: 2 }}>{r.bracket}</div>
                     </td>
                     <td><span className={`pd-badge ${meta.badge}`}>{t(meta.labelKey)}</span></td>
                     <td>
                       {r.renewal_notice_sent_at ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <span className="pd-badge good">{t('leaseRenewals.sentOn', { date: formatDate(r.renewal_notice_sent_at) })}</span>
-                          <button
-                            className="pd-btn pd-btn-secondary"
+                        <div className="pd-renewal-actions">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                            <span className="pd-badge good">{t('leaseRenewals.sentOn', { date: formatDate(r.renewal_notice_sent_at, locale) })}</span>
+                            <button
+                              className="pd-link-btn"
+                              disabled={updatingId === r.tenant_id}
+                              onClick={() => undoSent(r)}
+                            >
+                              {t('leaseRenewals.undo')}
+                            </button>
+                          </div>
+                          <label className="pd-visually-hidden" htmlFor={`renewal-response-${r.tenant_id}`}>{t('leaseRenewals.tenantAnswer')}</label>
+                          <select
+                            id={`renewal-response-${r.tenant_id}`}
+                            className="pd-select pd-renewal-response"
+                            value={r.renewal_response || ''}
                             disabled={updatingId === r.tenant_id}
-                            onClick={() => undoSent(r)}
+                            onChange={(e) => setResponse(r, e.target.value)}
                           >
-                            {t('leaseRenewals.undo')}
-                          </button>
+                            <option value="">{t('leaseRenewals.answerWaiting')}</option>
+                            <option value="accepted">{t('leaseRenewals.answerAccepted')}</option>
+                            <option value="refused">{t('leaseRenewals.answerRefused')}</option>
+                            <option value="leaving">{t('leaseRenewals.answerLeaving')}</option>
+                          </select>
+                          {followUpText(r) && (
+                            <p className={`pd-renewal-follow ${followUpText(r).tone}`}>{followUpText(r).text}</p>
+                          )}
                         </div>
                       ) : (
-                        <button
-                          className="pd-btn pd-btn-primary"
-                          disabled={updatingId === r.tenant_id}
-                          onClick={() => markSent(r)}
-                        >
-                          {updatingId === r.tenant_id ? t('leaseRenewals.saving') : t('leaseRenewals.markNoticeSent')}
-                        </button>
+                        <div className="pd-renewal-actions">
+                          <button
+                            className="pd-btn pd-btn-primary"
+                            disabled={updatingId === r.tenant_id || r.status === 'lease_ended' || r.status === 'month_to_month_no_date'}
+                            title={r.status === 'month_to_month_no_date' ? t('leaseRenewals.setDateFirst') : ''}
+                            onClick={() => setNoticeFor(r)}
+                          >
+                            {t('leaseRenewals.prepareNotice')}
+                          </button>
+                          <button
+                            className="pd-link-btn"
+                            disabled={updatingId === r.tenant_id}
+                            onClick={() => markSent(r)}
+                          >
+                            {updatingId === r.tenant_id ? t('leaseRenewals.saving') : t('leaseRenewals.alreadySent')}
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
