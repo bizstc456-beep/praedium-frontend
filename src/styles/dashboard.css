@@ -3955,3 +3955,12 @@
 .pd-etr-gmail a.pd-btn { text-decoration: none; }
 .pd-etr-refresh { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 6px; }
 .pd-etr-refresh span { font-size: 12.5px; color: var(--pd-ink2); }
+
+/* Tenant portal: pay rent + "I sent my e-Transfer" */
+.pd-payrent-code { font-size: 16px !important; font-weight: 700; letter-spacing: .08em; }
+.pd-payrent-tip { margin: 10px 0 0; font-size: 13px; color: var(--pd-ink2); }
+.pd-payrent-tip summary { cursor: pointer; color: var(--pd-accent); font-weight: 600; }
+.pd-payrent-tip p { margin: 6px 0 0; line-height: 1.5; }
+.pd-payrent-form { margin-top: 14px; padding: 14px; border: 1px solid var(--pd-line); border-radius: 12px; background: var(--pd-bg); }
+.pd-payrent-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pd-line); }
+.pd-payrent-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--pd-line); font-size: 13.5px; font-variant-numeric: tabular-nums; }

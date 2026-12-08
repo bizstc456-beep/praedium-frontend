@@ -1298,10 +1298,13 @@
     "short_cheque": "paie par chèque",
     "short_cash": "paie comptant",
     "short_pad": "prélèvement préautorisé",
-    "short_other": "autre mode de paiement"
+    "short_other": "autre mode de paiement",
+    "autoConfirm": "Confirmer automatiquement les paiements déclarés par ce locataire",
+    "autoConfirmTip": "Pour les locataires de confiance : quand ils appuient sur « J’ai envoyé mon virement », le paiement est inscrit aussitôt (avec le reçu), sans attendre votre confirmation.",
+    "paymentCode": "Code de paiement : {{code}} (affiché dans le portail du locataire)"
   },
   "etransfer": {
-    "settingsTitle": "Suivi des virements Interac",
+    "settingsTitle": "Suivi automatique (transfert de courriels)",
     "settingsIntro": "Suivi des loyers gratuit et automatique. Transférez vos avis de virement Interac à votre adresse Praedium privée : quand le virement d’un locataire arrive, Praedium marque le loyer comme payé et envoie le reçu par courriel. Ce qui est incertain vous attend dans la page Propriétés.",
     "statusWorking": "Actif : dernier courriel Interac reçu le {{date}}.",
     "statusWaiting": "En attente de votre premier courriel Interac. Configurez le transfert ci-dessous.",
@@ -1354,7 +1357,9 @@
     "gmailLinkHint": "Ouvre la page de confirmation de Gmail. Utilisez le navigateur où vous êtes connecté à ce compte Gmail.",
     "checking": "Vérification…",
     "checked": "Vérifié à {{time}}.",
-    "nothingYet": "Rien reçu pour l’instant : Gmail peut prendre une minute ou deux."
+    "nothingYet": "Rien reçu pour l’instant : Gmail peut prendre une minute ou deux.",
+    "rentPaymentsTitle": "Paiement du loyer",
+    "rentPaymentsIntro": "Ce que vos locataires voient dans leur portail sous « Comment payer votre loyer ». Quand un locataire appuie sur « J’ai envoyé mon virement », vous recevez un courriel et confirmez en un clic dans la page Propriétés."
   },
   "payRent": {
     "title": "Comment payer votre loyer",
@@ -1363,6 +1368,42 @@
     "recurring": "La plupart des banques (dont Desjardins et CIBC) permettent de programmer un virement Interac mensuel récurrent. Dans l’application de votre banque, choisissez Virement Interac → récurrent / programmé, mensuel, un ou deux jours avant l’échéance du loyer.",
     "cheque": "Payez votre loyer ({{amount}}) par chèque à l’ordre de {{name}}.",
     "cash": "Payez votre loyer ({{amount}}) comptant à votre locateur, qui vous enverra un reçu.",
-    "pad": "Votre loyer est payé par prélèvement préautorisé."
+    "pad": "Votre loyer est payé par prélèvement préautorisé.",
+    "etransferSimple": "Envoyez votre loyer ({{amount}}) par virement Interac à :",
+    "codeTitle": "Votre code de paiement",
+    "codeHint": "Ajoutez ce code dans le message du virement pour que votre locateur sache qu’il vient de vous.",
+    "declareEtransfer": "J’ai envoyé mon virement",
+    "declareCheque": "J’ai remis mon chèque",
+    "declareCash": "J’ai payé comptant",
+    "declareHint": "Votre locateur reçoit un avis et le confirme. Une fois confirmé, vous recevez votre reçu par courriel.",
+    "amountSent": "Montant envoyé",
+    "dateSent": "Date d’envoi",
+    "note": "Message (facultatif)",
+    "notePlaceholder": "ex. : loyer de décembre",
+    "send": "Envoyer à mon locateur",
+    "sending": "Envoi…",
+    "cancel": "Annuler",
+    "enterAmount": "Entrez le montant envoyé.",
+    "donePending": "Envoyé. Votre locateur confirmera à la réception, et vous recevrez votre reçu par courriel.",
+    "doneConfirmed": "Inscrit. Votre reçu arrive par courriel.",
+    "recentTitle": "Vos paiements récents",
+    "status_pending": "En attente de votre locateur",
+    "status_confirmed": "Confirmé",
+    "status_rejected": "Pas encore reçu"
+  },
+  "declared": {
+    "title_one": "{{count}} paiement à confirmer",
+    "title_other": "{{count}} paiements à confirmer",
+    "hint": "Vos locataires indiquent avoir payé. Vérifiez votre compte, puis confirmez : le paiement est inscrit et le reçu envoyé.",
+    "method_etransfer": "Virement",
+    "method_cheque": "Chèque",
+    "method_cash": "Comptant",
+    "method_other": "Paiement",
+    "sentOn": "envoyé le {{date}}",
+    "differs": "Différent du loyer ({{rent}}).",
+    "confirm": "Confirmer la réception",
+    "working": "Inscription…",
+    "reject": "Pas reçu",
+    "rejectConfirm": "Avertir {{name}} que vous n’avez pas encore reçu ce paiement?"
   }
 }

@@ -1298,10 +1298,13 @@
     "short_cheque": "pays by cheque",
     "short_cash": "pays cash",
     "short_pad": "pre-authorized debit",
-    "short_other": "other payment method"
+    "short_other": "other payment method",
+    "autoConfirm": "Auto-confirm this tenant’s declared payments",
+    "autoConfirmTip": "For tenants you trust: when they tap \"I sent my e-Transfer\", the payment is recorded right away (receipt included) instead of waiting for you.",
+    "paymentCode": "Payment code: {{code}} (shown in the tenant’s portal)"
   },
   "etransfer": {
-    "settingsTitle": "Interac e-Transfer tracking",
+    "settingsTitle": "Automatic tracking (email forwarding)",
     "settingsIntro": "Free, automatic rent tracking. Forward your Interac deposit emails to your private Praedium address: when a tenant’s e-Transfer arrives, Praedium marks the rent paid and emails the receipt. Anything unclear waits for you on the Properties page.",
     "statusWorking": "Working: last Interac email received {{date}}.",
     "statusWaiting": "Waiting for your first Interac email. Set up forwarding below.",
@@ -1354,7 +1357,9 @@
     "gmailLinkHint": "Opens Gmail’s confirmation page. Use the browser where you’re signed in to that Gmail account.",
     "checking": "Checking…",
     "checked": "Checked at {{time}}.",
-    "nothingYet": "Nothing received yet: Gmail can take a minute or two."
+    "nothingYet": "Nothing received yet: Gmail can take a minute or two.",
+    "rentPaymentsTitle": "Rent payments",
+    "rentPaymentsIntro": "What your tenants see in their portal under \"How to pay your rent\". When a tenant taps \"I sent my e-Transfer\", you get an email and confirm it in one click on the Properties page."
   },
   "payRent": {
     "title": "How to pay your rent",
@@ -1363,6 +1368,42 @@
     "recurring": "Most banks (including Desjardins and CIBC) let you schedule a recurring monthly e-Transfer. In your bank app, choose Interac e-Transfer → recurring / scheduled, monthly, a day or two before rent is due.",
     "cheque": "Pay your rent ({{amount}}) by cheque made out to {{name}}.",
     "cash": "Pay your rent ({{amount}}) in cash to your landlord, who will send you a receipt.",
-    "pad": "Your rent is paid by pre-authorized debit."
+    "pad": "Your rent is paid by pre-authorized debit.",
+    "etransferSimple": "Send your rent ({{amount}}) by Interac e-Transfer to:",
+    "codeTitle": "Your payment code",
+    "codeHint": "Add this code in the e-Transfer message so your landlord knows it’s from you.",
+    "declareEtransfer": "I sent my e-Transfer",
+    "declareCheque": "I gave my cheque",
+    "declareCash": "I paid in cash",
+    "declareHint": "Your landlord gets a notice and confirms it. Once confirmed, you receive your receipt by email.",
+    "amountSent": "Amount sent",
+    "dateSent": "Date sent",
+    "note": "Message (optional)",
+    "notePlaceholder": "e.g. December rent",
+    "send": "Send to my landlord",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "enterAmount": "Enter the amount you sent.",
+    "donePending": "Sent. Your landlord will confirm once it’s received, and you’ll get your receipt by email.",
+    "doneConfirmed": "Recorded. Your receipt is on its way by email.",
+    "recentTitle": "Your recent payments",
+    "status_pending": "Waiting for your landlord",
+    "status_confirmed": "Confirmed",
+    "status_rejected": "Not received yet"
+  },
+  "declared": {
+    "title_one": "{{count}} payment to confirm",
+    "title_other": "{{count}} payments to confirm",
+    "hint": "Your tenants say they paid. Check your account, then confirm: the payment is recorded and the receipt sent.",
+    "method_etransfer": "e-Transfer",
+    "method_cheque": "Cheque",
+    "method_cash": "Cash",
+    "method_other": "Payment",
+    "sentOn": "sent {{date}}",
+    "differs": "Different from the rent ({{rent}}).",
+    "confirm": "Confirm received",
+    "working": "Recording…",
+    "reject": "Not received",
+    "rejectConfirm": "Tell {{name}} you haven’t received this payment yet?"
   }
 }

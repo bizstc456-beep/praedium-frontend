@@ -80,15 +80,38 @@ export default function EtransferSettings() {
     ? ['gmail1', 'gmail2', 'gmail3', 'gmail4', 'gmail5']
     : ['outlook1', 'outlook2', 'outlook3', 'outlook4'];
   const working = data && data.last_interac_email_at;
+  // Automatic tracking by email forwarding is on hold for now (too many
+  // steps for most landlords). Only landlords who already set it up see it.
+  const showForwarding = !!(data && (data.last_interac_email_at || data.gmail_forward));
 
   return (
     <section className="pd-card" id="etransfer" style={{ marginBottom: 24 }}>
-      <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('etransfer.settingsTitle')}</h2>
-      <p style={{ color: 'var(--pd-ink2)', marginTop: 0 }}>{t('etransfer.settingsIntro')}</p>
+      <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('etransfer.rentPaymentsTitle')}</h2>
+      <p style={{ color: 'var(--pd-ink2)', marginTop: 0 }}>{t('etransfer.rentPaymentsIntro')}</p>
       {error && <div className="pd-alert">{error}</div>}
       {!data && !error && <p style={{ color: 'var(--pd-ink2)' }}>{t('settings.loading')}</p>}
       {data && (
         <>
+          <p className="pd-ai-hint" style={{ marginTop: 0 }}>{t('etransfer.payToHint')}</p>
+          <div className="pd-form-row">
+            <div className="pd-field">
+              <label htmlFor="etr-email">{t('etransfer.etransferEmail')}</label>
+              <input id="etr-email" className="pd-input" type="email" value={payTo.etransfer_email}
+                placeholder={data.account_email} onChange={(e) => setPayTo({ ...payTo, etransfer_email: e.target.value })} />
+            </div>
+            <div className="pd-field">
+              <label htmlFor="etr-cheque">{t('etransfer.chequePayableTo')}</label>
+              <input id="etr-cheque" className="pd-input" value={payTo.cheque_payable_to}
+                onChange={(e) => setPayTo({ ...payTo, cheque_payable_to: e.target.value })} />
+            </div>
+          </div>
+          <button type="button" className="pd-btn pd-btn-secondary" onClick={savePayTo}>{t('etransfer.savePayTo')}</button>
+          {saved && <span className="pd-sig-ok">{saved}</span>}
+        </>
+      )}
+      {data && showForwarding && (
+        <>
+          <p className="pd-ai-subhead">{t('etransfer.settingsTitle')}</p>
           <div className={`pd-etr-status ${working ? 'good' : ''}`}>
             {working
               ? t('etransfer.statusWorking', { date: new Date(data.last_interac_email_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) })
@@ -132,22 +155,6 @@ export default function EtransferSettings() {
             )}
           </div>
 
-          <p className="pd-ai-subhead">{t('etransfer.payToTitle')}</p>
-          <p className="pd-ai-hint" style={{ marginTop: 0 }}>{t('etransfer.payToHint')}</p>
-          <div className="pd-form-row">
-            <div className="pd-field">
-              <label htmlFor="etr-email">{t('etransfer.etransferEmail')}</label>
-              <input id="etr-email" className="pd-input" type="email" value={payTo.etransfer_email}
-                placeholder={data.account_email} onChange={(e) => setPayTo({ ...payTo, etransfer_email: e.target.value })} />
-            </div>
-            <div className="pd-field">
-              <label htmlFor="etr-cheque">{t('etransfer.chequePayableTo')}</label>
-              <input id="etr-cheque" className="pd-input" value={payTo.cheque_payable_to}
-                onChange={(e) => setPayTo({ ...payTo, cheque_payable_to: e.target.value })} />
-            </div>
-          </div>
-          <button type="button" className="pd-btn pd-btn-secondary" onClick={savePayTo}>{t('etransfer.savePayTo')}</button>
-          {saved && <span className="pd-sig-ok">{saved}</span>}
           <p className="pd-ai-disclaimer">{t('etransfer.privacy')}</p>
         </>
       )}

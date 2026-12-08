@@ -10,6 +10,7 @@ import { formatUnitLabel } from '../utils/formatUnitLabel';
 import RentReceipt from '../components/RentReceipt';
 import { renewalStatus } from '../utils/renewalStatus';
 import EtransferReview from '../components/EtransferReview';
+import DeclaredPayments from '../components/DeclaredPayments';
 import PaymentInsights from '../components/PaymentInsights';
 import LeaseReview from '../components/LeaseReview';
 
@@ -25,6 +26,7 @@ const EMPTY_TENANT = {
   is_month_to_month: false, planned_rent_change_date: '',
   rent_due_day: '', rent_due_day_custom: false,
   payment_method_pref: 'etransfer',
+  auto_confirm_declarations: false,
 };
 
 // How the tenant pays -> the method preselected in "Record payment".
@@ -340,6 +342,8 @@ export default function PropertiesPage() {
       rent_due_day_custom: !!tenant.rent_due_day
         && tenant.rent_due_day !== dayOfDateString(tenant.lease_start_date),
       payment_method_pref: tenant.payment_method_pref || '',
+      auto_confirm_declarations: !!tenant.auto_confirm_declarations,
+      payment_code: tenant.payment_code || '',
       ...(overrides || {}),
     });
     setTenantFormOpen({ propertyId: tenant.property_id, tenantId: tenant.id, fromLease: !!overrides });
@@ -573,6 +577,7 @@ export default function PropertiesPage() {
         <button className="pd-btn pd-btn-primary" onClick={openNewPropertyForm}>{t('properties.addProperty')}</button>
       </div>
 
+      <DeclaredPayments onRecorded={loadData} />
       <EtransferReview onRecorded={loadData} />
 
       {paymentSuccess && (
@@ -1062,7 +1067,23 @@ function TenantForm({ form, setForm, onSubmit, onCancel }) {
             <option value="other">{t('payMethod.other')}</option>
           </select>
         </div>
-        <div className="pd-field" />
+        <div className="pd-field">
+          <label className="pd-checkbox-label" style={{ marginTop: 26 }}>
+            <input
+              type="checkbox"
+              checked={!!form.auto_confirm_declarations}
+              onChange={(e) => setForm({ ...form, auto_confirm_declarations: e.target.checked })}
+            />
+            <span>
+              {t('payMethod.autoConfirm')}
+              <span className="pd-info-tip">
+                <span className="pd-info-icon">i</span>
+                <span className="pd-info-bubble">{t('payMethod.autoConfirmTip')}</span>
+              </span>
+            </span>
+          </label>
+          {form.payment_code && <small className="pd-field-hint">{t('payMethod.paymentCode', { code: form.payment_code })}</small>}
+        </div>
       </div>
       <div className="pd-form-row">
         <div className="pd-field">
