@@ -6,6 +6,7 @@ import { apiRequest } from '../utils/api';
 import { formatUnitLabel } from '../utils/formatUnitLabel';
 import RenewalNotice from '../components/RenewalNotice';
 import { downloadFile } from '../utils/downloadFile';
+import { renewalStatus } from '../utils/renewalStatus';
 
 const STATUS_META = {
   upcoming: { labelKey: 'leaseRenewals.statusUpcoming', badge: 'neutral' },
@@ -25,9 +26,6 @@ function formatDate(value, locale) {
   return d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-function formatMoney(cents, locale) {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'CAD' }).format((cents || 0) / 100);
-}
 
 async function getSession() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -144,25 +142,6 @@ export default function LeaseRenewalsPage() {
     }
   };
 
-  // One line telling the landlord where the renewal stands and what's next.
-  const followUpText = (r) => {
-    const f = r.follow_up;
-    if (!f) return null;
-    if (f.stage === 'waiting') return { tone: '', text: t('leaseRenewals.followWaiting', { date: formatDate(f.answer_by, locale) }) };
-    if (f.stage === 'deemed_accepted') return { tone: 'good', text: t('leaseRenewals.followDeemed') };
-    if (f.stage === 'accepted') {
-      return {
-        tone: 'good',
-        text: r.renewal_new_rent && r.renewal_effective_date
-          ? t('leaseRenewals.followAccepted', { rent: formatMoney(r.renewal_new_rent, locale), date: formatDate(r.renewal_effective_date, locale) })
-          : t('leaseRenewals.followAcceptedNoRent'),
-      };
-    }
-    if (f.stage === 'refused') return { tone: 'warn', text: t('leaseRenewals.followRefused', { date: formatDate(f.tal_deadline, locale) }) };
-    if (f.stage === 'leaving') return { tone: '', text: t('leaseRenewals.followLeaving') };
-    return null;
-  };
-
   const downloadPdf = async (renewal) => {
     setError('');
     try {
@@ -257,7 +236,7 @@ export default function LeaseRenewalsPage() {
               {visible.map((r) => {
                 const meta = STATUS_META[r.status] || STATUS_META.upcoming;
                 return (
-                  <tr key={r.tenant_id}>
+                  <tr key={r.tenant_id} className={r.renewal_response === 'accepted' ? 'pd-row-agreed' : undefined}>
                     <td>{r.property_address || '—'}</td>
                     <td>{r.tenant_name}{r.unit_label ? ` — ${formatUnitLabel(r.unit_label, t('properties.unitLabel'))}` : ''}</td>
                     <td>
@@ -278,7 +257,16 @@ export default function LeaseRenewalsPage() {
                       {formatDate(r.window_start, locale)} – {formatDate(r.window_end, locale)}
                       <div className="pd-prow-city" style={{ marginTop: 2 }}>{r.bracket}</div>
                     </td>
-                    <td><span className={`pd-badge ${meta.badge}`}>{t(meta.labelKey)}</span></td>
+                    <td>
+                      {renewalStatus(r, t, locale) ? (
+                        <div className="pd-renewal-state">
+                          <span className={`pd-badge ${renewalStatus(r, t, locale).tone}`}>{renewalStatus(r, t, locale).badge}</span>
+                          {renewalStatus(r, t, locale).detail && <p>{renewalStatus(r, t, locale).detail}</p>}
+                        </div>
+                      ) : (
+                        <span className={`pd-badge ${meta.badge}`}>{t(meta.labelKey)}</span>
+                      )}
+                    </td>
                     <td>
                       {r.renewal_notice_sent_at ? (
                         <div className="pd-renewal-actions">
@@ -324,9 +312,6 @@ export default function LeaseRenewalsPage() {
                               </option>
                             ))}
                           </select>
-                          {followUpText(r) && (
-                            <p className={`pd-renewal-follow ${followUpText(r).tone}`}>{followUpText(r).text}</p>
-                          )}
                         </div>
                       ) : (
                         <div className="pd-renewal-actions">

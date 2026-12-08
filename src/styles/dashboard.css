@@ -3907,3 +3907,18 @@
 .pd-answer-option span { display: flex; flex-direction: column; gap: 2px; }
 .pd-answer-option strong { font-size: 14px; color: var(--pd-ink); }
 .pd-answer-option small { font-size: 12.5px; color: var(--pd-ink2); line-height: 1.45; }
+
+/* Renewal status: Lease Renewals status column and the tenant card */
+.pd-renewal-state { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: 240px; }
+.pd-renewal-state p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--pd-ink2); }
+.pd-table tr.pd-row-agreed td { background: color-mix(in srgb, var(--pd-good-soft) 45%, transparent); }
+.pd-table tr.pd-row-agreed td:first-child { box-shadow: inset 3px 0 0 var(--pd-good); }
+.pd-renewal-note {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px;
+  padding: 6px 10px 6px 6px; border-radius: 10px; text-decoration: none; font-size: 12.5px;
+  border: 1px solid var(--pd-line); background: var(--pd-card); color: var(--pd-ink2);
+}
+.pd-renewal-note.good { border-color: color-mix(in srgb, var(--pd-good) 35%, transparent); background: var(--pd-good-soft); }
+.pd-renewal-note.warn { border-color: color-mix(in srgb, var(--pd-warn) 35%, transparent); background: var(--pd-warn-soft); }
+.pd-renewal-note:hover { border-color: var(--pd-accent); }
+.pd-renewal-note-detail { color: var(--pd-ink); }

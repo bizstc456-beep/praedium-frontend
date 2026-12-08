@@ -1270,5 +1270,19 @@
     "sending": "Envoi…",
     "failed": "Votre réponse n’a pas pu être envoyée. Réessayez dans un moment.",
     "legal": "Votre réponse signée est enregistrée avec la date et l’heure, et votre locateur en reçoit une copie. Questions sur vos droits : Tribunal administratif du logement (tal.gouv.qc.ca)."
+  },
+  "renewalStatus": {
+    "agreed": "✓ Renouvellement accepté",
+    "agreedDetail": "Nouveau loyer de {{rent}} à compter du {{date}}, appliqué automatiquement",
+    "signedOnline": "signé en ligne le {{date}}",
+    "recorded": "inscrit le {{date}}",
+    "refused": "Renouvellement refusé",
+    "refusedDetail": "Demande au TAL d’ici le {{date}} pour faire fixer le loyer",
+    "leaving": "Quitte à la fin du bail",
+    "leavingDetail": "Fin du bail le {{date}}",
+    "deemed": "✓ Réputé accepté",
+    "deemedDetail": "Aucune réponse dans le mois. Choisissez « Acceptée » pour appliquer le nouveau loyer.",
+    "waiting": "Avis envoyé",
+    "waitingDetail": "En attente de réponse (vers le {{date}})"
   }
 }

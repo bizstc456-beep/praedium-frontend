@@ -1270,5 +1270,19 @@
     "sending": "Sending…",
     "failed": "Your answer could not be sent. Try again in a moment.",
     "legal": "Your signed answer is saved with the date and time, and your landlord receives a copy. Questions about your rights: the Tribunal administratif du logement (tal.gouv.qc.ca)."
+  },
+  "renewalStatus": {
+    "agreed": "✓ Renewal agreed",
+    "agreedDetail": "New rent {{rent}} from {{date}}, applied automatically",
+    "signedOnline": "signed online {{date}}",
+    "recorded": "recorded {{date}}",
+    "refused": "Renewal refused",
+    "refusedDetail": "Apply to the TAL by {{date}} to have the rent set",
+    "leaving": "Leaving at lease end",
+    "leavingDetail": "Lease ends {{date}}",
+    "deemed": "✓ Deemed accepted",
+    "deemedDetail": "No answer within a month. Set the answer to Accepted to apply the new rent.",
+    "waiting": "Notice sent",
+    "waitingDetail": "Waiting for the answer (due about {{date}})"
   }
 }

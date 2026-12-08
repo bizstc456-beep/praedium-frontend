@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { supabase } from '../utils/supabaseClient';
 import AppShell from '../components/AppShell';
 import KebabMenu from '../components/KebabMenu';
@@ -7,6 +8,7 @@ import DatePicker from '../components/DatePicker';
 import { apiRequest } from '../utils/api';
 import { formatUnitLabel } from '../utils/formatUnitLabel';
 import RentReceipt from '../components/RentReceipt';
+import { renewalStatus } from '../utils/renewalStatus';
 import PaymentInsights from '../components/PaymentInsights';
 import LeaseReview from '../components/LeaseReview';
 
@@ -717,6 +719,15 @@ export default function PropertiesPage() {
                                   ? ` · ${t('properties.monthToMonthLabel')}`
                                   : (tenant.lease_end_date ? ` · ${t('properties.leaseEndsOn', { date: toDateInputValue(tenant.lease_end_date) })}` : '')}
                               </div>
+                              {renewalStatus(tenant, t, lang === 'fr' ? 'fr-CA' : 'en-CA') && (() => {
+                                const rs = renewalStatus(tenant, t, lang === 'fr' ? 'fr-CA' : 'en-CA');
+                                return (
+                                  <Link to="/renewals" className={`pd-renewal-note ${rs.tone}`}>
+                                    <span className={`pd-badge ${rs.tone}`}>{rs.badge}</span>
+                                    {rs.detail && <span className="pd-renewal-note-detail">{rs.detail}</span>}
+                                  </Link>
+                                );
+                              })()}
                             </div>
                             <div className="pd-prow-rent">{formatMoney(tenant.rent_amount)}{t('properties.perMonth')}</div>
                             <span className={`pd-dot-status ${tenant.status === 'paid' ? 'good' : 'warn'}`}>
