@@ -9,6 +9,7 @@ import { apiRequest } from '../utils/api';
 import { formatUnitLabel } from '../utils/formatUnitLabel';
 import RentReceipt from '../components/RentReceipt';
 import { renewalStatus } from '../utils/renewalStatus';
+import EtransferReview from '../components/EtransferReview';
 import PaymentInsights from '../components/PaymentInsights';
 import LeaseReview from '../components/LeaseReview';
 
@@ -23,7 +24,11 @@ const EMPTY_TENANT = {
   lowest_rent_disclosed_amount: '', lowest_rent_disclosure_note: '',
   is_month_to_month: false, planned_rent_change_date: '',
   rent_due_day: '', rent_due_day_custom: false,
+  payment_method_pref: 'etransfer',
 };
+
+// How the tenant pays -> the method preselected in "Record payment".
+const PREF_TO_METHOD = { etransfer: 'e-transfer', cheque: 'cheque', cash: 'cash' };
 
 const EMPTY_PAYMENT = { amount: '', payment_date: '', payment_method: 'e-transfer', send_receipt: true };
 
@@ -334,6 +339,7 @@ export default function PropertiesPage() {
       rent_due_day: tenant.rent_due_day || dayOfDateString(tenant.lease_start_date) || '',
       rent_due_day_custom: !!tenant.rent_due_day
         && tenant.rent_due_day !== dayOfDateString(tenant.lease_start_date),
+      payment_method_pref: tenant.payment_method_pref || '',
       ...(overrides || {}),
     });
     setTenantFormOpen({ propertyId: tenant.property_id, tenantId: tenant.id, fromLease: !!overrides });
@@ -459,7 +465,7 @@ export default function PropertiesPage() {
     setPaymentForm({
       amount: (defaultAmount / 100).toFixed(2),
       payment_date: new Date().toISOString().slice(0, 10),
-      payment_method: 'e-transfer',
+      payment_method: PREF_TO_METHOD[tenant.payment_method_pref] || 'e-transfer',
       send_receipt: !!tenant.email,
     });
     setLastReceipt(null);
@@ -566,6 +572,8 @@ export default function PropertiesPage() {
         </div>
         <button className="pd-btn pd-btn-primary" onClick={openNewPropertyForm}>{t('properties.addProperty')}</button>
       </div>
+
+      <EtransferReview onRecorded={loadData} />
 
       {paymentSuccess && (
         <p className="pd-success-text">
@@ -718,6 +726,7 @@ export default function PropertiesPage() {
                                 {tenant.is_month_to_month
                                   ? ` · ${t('properties.monthToMonthLabel')}`
                                   : (tenant.lease_end_date ? ` · ${t('properties.leaseEndsOn', { date: toDateInputValue(tenant.lease_end_date) })}` : '')}
+                                {tenant.payment_method_pref ? ` · ${t(`payMethod.short_${tenant.payment_method_pref}`)}` : ''}
                               </div>
                               {renewalStatus(tenant, t, lang === 'fr' ? 'fr-CA' : 'en-CA') && (() => {
                                 const rs = renewalStatus(tenant, t, lang === 'fr' ? 'fr-CA' : 'en-CA');
@@ -1029,6 +1038,31 @@ function TenantForm({ form, setForm, onSubmit, onCancel }) {
             </span>
           </span>
         </label>
+      </div>
+      <div className="pd-form-row">
+        <div className="pd-field">
+          <label htmlFor="tenant-pay-method">
+            {t('payMethod.label')}
+            <span className="pd-info-tip">
+              <span className="pd-info-icon">i</span>
+              <span className="pd-info-bubble">{t('payMethod.tip')}</span>
+            </span>
+          </label>
+          <select
+            id="tenant-pay-method"
+            className="pd-select"
+            value={form.payment_method_pref || ''}
+            onChange={(e) => setForm({ ...form, payment_method_pref: e.target.value })}
+          >
+            <option value="">{t('payMethod.unset')}</option>
+            <option value="etransfer">{t('payMethod.etransfer')}</option>
+            <option value="cheque">{t('payMethod.cheque')}</option>
+            <option value="cash">{t('payMethod.cash')}</option>
+            <option value="pad" disabled>{t('payMethod.pad')}</option>
+            <option value="other">{t('payMethod.other')}</option>
+          </select>
+        </div>
+        <div className="pd-field" />
       </div>
       <div className="pd-form-row">
         <div className="pd-field">

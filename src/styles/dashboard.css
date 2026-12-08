@@ -3922,3 +3922,29 @@
 .pd-renewal-note.warn { border-color: color-mix(in srgb, var(--pd-warn) 35%, transparent); background: var(--pd-warn-soft); }
 .pd-renewal-note:hover { border-color: var(--pd-accent); }
 .pd-renewal-note-detail { color: var(--pd-ink); }
+
+/* ---------- Interac e-Transfer tracking ---------- */
+.pd-etr-status { display: inline-block; margin: 0 0 6px; padding: 6px 12px; border-radius: 10px; font-size: 13px; background: var(--pd-accent-soft); color: var(--pd-accent); }
+.pd-etr-status.good { background: var(--pd-good-soft); color: var(--pd-good); }
+.pd-etr-address { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pd-etr-address code {
+  font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--pd-line);
+  background: var(--pd-bg); color: var(--pd-ink); user-select: all; word-break: break-all;
+}
+.pd-etr-code { font-size: 14px; font-weight: 700; letter-spacing: .04em; user-select: all; }
+.pd-etr-steps { margin: 0 0 10px; padding-left: 20px; font-size: 13.5px; line-height: 1.55; color: var(--pd-ink); }
+.pd-etr-steps li { margin: 0 0 6px; }
+.pd-etr-review { border-color: var(--pd-accent-2); margin-bottom: 20px; }
+.pd-etr-review-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pd-etr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pd-etr-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px;
+  padding: 12px 14px; border: 1px solid var(--pd-line); border-radius: 12px; background: var(--pd-card);
+}
+.pd-etr-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pd-etr-amount { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--pd-ink); }
+.pd-etr-from { font-size: 14px; color: var(--pd-ink); }
+.pd-etr-meta { font-size: 12.5px; color: var(--pd-ink2); overflow-wrap: anywhere; }
+.pd-etr-reason { font-size: 12px; color: var(--pd-warn); margin-top: 4px; }
+.pd-etr-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (max-width: 720px) { .pd-etr-item { grid-template-columns: 1fr; } }

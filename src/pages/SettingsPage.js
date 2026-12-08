@@ -5,6 +5,7 @@ import { supabase } from '../utils/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import { apiRequest } from '../utils/api';
 import SignatureSettings from '../components/SignatureSettings';
+import EtransferSettings from '../components/EtransferSettings';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -289,6 +290,7 @@ export default function SettingsPage() {
           )}
         </section>
         <SignatureSettings />
+        <EtransferSettings />
         <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
           <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.passwordSectionTitle')}</h2>
           <p style={{ color: '#666' }}>

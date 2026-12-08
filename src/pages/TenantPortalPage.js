@@ -5,6 +5,7 @@ import TenantShell from '../components/TenantShell';
 import { apiRequest } from '../utils/api';
 import RentReceipt from '../components/RentReceipt';
 import TenantRenewalCard from '../components/TenantRenewalCard';
+import TenantPayRent from '../components/TenantPayRent';
 
 function formatMoney(cents) {
   const amount = (cents || 0) / 100;
@@ -35,6 +36,7 @@ export default function TenantPortalPage() {
   const [payments, setPayments] = useState([]);
   const [landlordName, setLandlordName] = useState(null);
   const [landlordSignature, setLandlordSignature] = useState(null);
+  const [paymentInfo, setPaymentInfo] = useState(null);
   const [openReceipt, setOpenReceipt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -63,6 +65,7 @@ export default function TenantPortalPage() {
       setProperty(meData.property);
       setLandlordName(meData.landlord_name || null);
       setLandlordSignature(meData.landlord_signature || null);
+      setPaymentInfo(meData.payment_info || null);
       setPayments(paymentsData.payments || []);
     } catch (err) {
       console.error('Error loading tenant portal:', err);
@@ -99,6 +102,8 @@ export default function TenantPortalPage() {
 
             <div className="pd-chip"><b>{formatDate(tenant.lease_end_date)}</b><span>{t('tenantPortal.leaseEnds')}</span></div>
           </div>
+
+          <TenantPayRent info={paymentInfo} rentAmount={tenant.rent_amount} />
 
           <div className="pd-card" style={{ marginBottom: 24 }}>
             <h2 className="pd-section-title">{t('tenantPortal.leaseDetailsTitle')}</h2>
