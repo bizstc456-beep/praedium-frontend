@@ -162,8 +162,8 @@
     "saving": "Enregistrement...",
     "saved": "Enregistré",
     "saveLanguageFailed": "Impossible d'enregistrer la préférence de langue",
-    "phoneSectionTitle": "Numéro de téléphone",
-    "phoneSectionDescription": "Utilisé pour les notifications liées à votre compte.",
+    "phoneSectionTitle": "Téléphone pour les avis",
+    "phoneSectionDescription": "Où Praedium vous texte au sujet de votre compte.",
     "loading": "Chargement...",
     "savePhoneButton": "Enregistrer le numéro de téléphone",
     "savePhoneFailed": "Impossible d'enregistrer le numéro de téléphone",
@@ -193,7 +193,12 @@
     "submittingRequest": "Envoi de la demande...",
     "deleteRequestButton": "Demander la suppression du compte",
     "deleteRequestFailed": "Impossible d'envoyer la demande de suppression",
-    "deleteRequestError": "Une erreur est survenue lors de l'envoi de votre demande de suppression"
+    "deleteRequestError": "Une erreur est survenue lors de l'envoi de votre demande de suppression",
+    "groupAccount": "Compte",
+    "groupDocuments": "Documents et paiements",
+    "groupData": "Vos données",
+    "saveButton": "Enregistrer",
+    "referralCodeTitle": "Votre code de parrainage"
   },
   "reports": {
     "pageTitle": "Rapports",
@@ -1242,7 +1247,11 @@
     "mailingAddressPlaceholder": "12, rue Principale, Saint-Constant (Québec) J5A 1A1",
     "contactPhone": "Téléphone affiché sur les avis",
     "saveContact": "Enregistrer les coordonnées",
-    "contactSaved": "Coordonnées enregistrées."
+    "contactSaved": "Coordonnées enregistrées.",
+    "rowSignature": "Signature",
+    "rowSignatureDesc": "Dessinez-la une fois : elle est ajoutée à vos avis de modification de bail et à vos reçus de loyer.",
+    "rowContact": "Coordonnées sur les avis",
+    "rowContactDesc": "Imprimées sur vos avis pour que les locataires puissent vous joindre."
   },
   "tenantRenewal": {
     "kicker": "Renouvellement du bail",
@@ -1359,7 +1368,7 @@
     "checked": "Vérifié à {{time}}.",
     "nothingYet": "Rien reçu pour l’instant : Gmail peut prendre une minute ou deux.",
     "rentPaymentsTitle": "Paiement du loyer",
-    "rentPaymentsIntro": "Affiché à vos locataires sous « Comment payer votre loyer » dans leur portail. Laissez vide pour utiliser le courriel de votre compte et votre nom."
+    "rentPaymentsIntro": "Affiché aux locataires dans leur portail. Laissez vide pour utiliser le courriel de votre compte et votre nom."
   },
   "payRent": {
     "title": "Comment payer votre loyer",

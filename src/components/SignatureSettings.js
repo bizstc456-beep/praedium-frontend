@@ -3,19 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../utils/supabaseClient';
 import { apiRequest } from '../utils/api';
 import SignaturePad from './SignaturePad';
+import SettingsRow from './SettingsRow';
 
-// Settings: the landlord's saved signature and the contact details printed
-// on lease notices. The signature is added to notices and rent receipts.
+// Settings rows: the landlord's saved signature (added to lease notices and
+// rent receipts) and the contact details printed on notices.
 export default function SignatureSettings() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
-  const [saved, setSaved] = useState(null); // saved signature (data URL)
+  const [saved, setSaved] = useState(null);
   const [drawing, setDrawing] = useState(false);
   const [draft, setDraft] = useState(null);
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState('');
+  const [sigNote, setSigNote] = useState('');
+  const [contactNote, setContactNote] = useState('');
   const [error, setError] = useState('');
 
   const call = async (body) => {
@@ -44,74 +46,86 @@ export default function SignatureSettings() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const save = async (body, done) => {
-    setBusy(true);
+  const saveSignature = async (value) => {
+    setBusy('sig');
     setError('');
-    setMessage('');
+    setSigNote('');
     try {
-      const data = await call(body);
+      const data = await call({ signature_png: value });
       setSaved(data.signature_png || null);
-      setMessage(done);
-      return true;
+      setDrawing(!data.signature_png);
+      setDraft(null);
+      setSigNote(value ? t('signature.savedMsg') : t('signature.removedMsg'));
     } catch (err) {
       setError(err.message);
-      return false;
     } finally {
-      setBusy(false);
+      setBusy('');
     }
   };
 
-  const saveSignature = async () => {
-    if (!draft) { setError(t('signature.drawFirst')); return; }
-    if (await save({ signature_png: draft }, t('signature.savedMsg'))) { setDrawing(false); setDraft(null); }
+  const saveContact = async () => {
+    setBusy('contact');
+    setError('');
+    setContactNote('');
+    try {
+      await call({ mailing_address: address, contact_phone: phone });
+      setContactNote(t('signature.contactSaved'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy('');
+    }
   };
 
   return (
-    <section className="pd-card pd-sig-settings" style={{ marginBottom: 24 }}>
-      <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('signature.sectionTitle')}</h2>
-      <p style={{ color: 'var(--pd-ink2)', marginTop: 0 }}>{t('signature.sectionDescription')}</p>
-      {loading ? <p style={{ color: 'var(--pd-ink2)' }}>{t('settings.loading')}</p> : (
-        <>
-          {!drawing && saved && (
-            <div className="pd-sig-saved">
-              <img src={saved} alt={t('signature.yourSignature')} />
-              <div className="pd-sig-saved-actions">
-                <button type="button" className="pd-btn pd-btn-secondary" onClick={() => { setDrawing(true); setMessage(''); }}>{t('signature.redraw')}</button>
-                <button type="button" className="pd-link-btn" disabled={busy} onClick={() => save({ signature_png: null }, t('signature.removedMsg'))}>{t('signature.remove')}</button>
+    <>
+      <SettingsRow title={t('signature.rowSignature')} description={t('signature.rowSignatureDesc')}>
+        {loading ? <p className="pd-set-muted">{t('settings.loading')}</p> : (
+          <>
+            {!drawing && saved && (
+              <div className="pd-sig-saved">
+                <img src={saved} alt={t('signature.yourSignature')} />
+                <div className="pd-set-actions">
+                  <button type="button" className="pd-btn pd-btn-secondary" onClick={() => { setDrawing(true); setSigNote(''); }}>{t('signature.redraw')}</button>
+                  <button type="button" className="pd-link-btn" disabled={!!busy} onClick={() => saveSignature(null)}>{t('signature.remove')}</button>
+                </div>
               </div>
-            </div>
-          )}
-          {drawing && (
-            <>
-              <SignaturePad id="settings-signature" onChange={setDraft} />
-              <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
-                <button type="button" className="pd-btn pd-btn-primary" disabled={busy || !draft} onClick={saveSignature}>
-                  {busy ? t('settings.saving') : t('signature.save')}
-                </button>
-                {saved && <button type="button" className="pd-btn pd-btn-secondary" onClick={() => { setDrawing(false); setDraft(null); }}>{t('signature.cancel')}</button>}
-              </div>
-            </>
-          )}
+            )}
+            {drawing && (
+              <>
+                <SignaturePad id="settings-signature" onChange={setDraft} height={130} />
+                <div className="pd-set-actions">
+                  <button type="button" className="pd-btn pd-btn-primary" disabled={!!busy || !draft} onClick={() => saveSignature(draft)}>
+                    {busy === 'sig' ? t('settings.saving') : t('signature.save')}
+                  </button>
+                  {saved && <button type="button" className="pd-btn pd-btn-secondary" onClick={() => { setDrawing(false); setDraft(null); }}>{t('signature.cancel')}</button>}
+                </div>
+              </>
+            )}
+            {sigNote && <p className="pd-set-ok">{sigNote}</p>}
+          </>
+        )}
+      </SettingsRow>
 
-          <div className="pd-form-row" style={{ marginTop: 22 }}>
-            <div className="pd-field">
-              <label htmlFor="sig-address">{t('signature.mailingAddress')}</label>
-              <input id="sig-address" className="pd-input" value={address} onChange={(e) => setAddress(e.target.value)}
-                placeholder={t('signature.mailingAddressPlaceholder')} />
-            </div>
-            <div className="pd-field">
-              <label htmlFor="sig-phone">{t('signature.contactPhone')}</label>
-              <input id="sig-phone" className="pd-input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="514 555-0123" />
-            </div>
-          </div>
-          <button type="button" className="pd-btn pd-btn-secondary" disabled={busy}
-            onClick={() => save({ mailing_address: address, contact_phone: phone }, t('signature.contactSaved'))}>
-            {t('signature.saveContact')}
+      <SettingsRow title={t('signature.rowContact')} description={t('signature.rowContactDesc')}>
+        <div className="pd-field">
+          <label htmlFor="sig-address">{t('signature.mailingAddress')}</label>
+          <input id="sig-address" className="pd-input" value={address} onChange={(e) => { setAddress(e.target.value); setContactNote(''); }}
+            placeholder={t('signature.mailingAddressPlaceholder')} />
+        </div>
+        <div className="pd-field">
+          <label htmlFor="sig-phone">{t('signature.contactPhone')}</label>
+          <input id="sig-phone" className="pd-input" type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setContactNote(''); }}
+            placeholder="514 555-0123" />
+        </div>
+        <div className="pd-set-actions">
+          <button type="button" className="pd-btn pd-btn-secondary" disabled={!!busy} onClick={saveContact}>
+            {busy === 'contact' ? t('settings.saving') : t('settings.saveButton')}
           </button>
-          {message && <span className="pd-sig-ok">{message}</span>}
-          {error && <div className="pd-alert" style={{ marginTop: 12 }}>{error}</div>}
-        </>
-      )}
-    </section>
+          {contactNote && <span className="pd-set-ok">{contactNote}</span>}
+        </div>
+        {error && <div className="pd-alert" style={{ marginTop: 10 }}>{error}</div>}
+      </SettingsRow>
+    </>
   );
 }

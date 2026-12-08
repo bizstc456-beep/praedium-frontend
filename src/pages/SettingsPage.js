@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { apiRequest } from '../utils/api';
 import SignatureSettings from '../components/SignatureSettings';
 import EtransferSettings from '../components/EtransferSettings';
+import SettingsRow, { SettingsGroup } from '../components/SettingsRow';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -209,218 +210,108 @@ export default function SettingsPage() {
 
   return (
     <AppShell active="settings">
-      <div style={{ maxWidth: 640 }}>
-        <h1 style={{ marginBottom: 8 }}>{t('settings.title')}</h1>
-        <p style={{ color: '#666', marginBottom: 32 }}>
-          {t('settings.subtitle')}
-        </p>
+      <div className="pd-settings">
+        <div className="pd-page-header">
+          <h1>{t('settings.title')}</h1>
+          <p>{t('settings.subtitle')}</p>
+        </div>
 
-        {error && (
-          <div style={{ background: '#fdecea', color: '#b3261e', padding: '12px 16px', borderRadius: 8, marginBottom: 24 }}>
-            {error}
-          </div>
-        )}
-        <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.emailSectionTitle')}</h2>
-          <p style={{ color: '#666' }}>
-            {t('settings.emailSectionDescription')}
-          </p>
-          <p style={{ fontWeight: 600 }}>{email || '—'}</p>
-        </section>
-        <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.languageSectionTitle')}</h2>
-          <p style={{ color: '#666' }}>
-            {t('settings.languageSectionDescription')}
-          </p>
-          <LanguageToggle onChange={handleLanguageChange} />
-          {savingLanguage && <span style={{ color: '#999', marginLeft: 12 }}>{t('settings.saving')}</span>}
-          {languageSaved && !savingLanguage && (
-            <span style={{ color: '#1a7f37', marginLeft: 12, fontWeight: 500 }}>
-              {t('settings.saved')}
-            </span>
-          )}
-        </section>
-        <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.phoneSectionTitle')}</h2>
-          <p style={{ color: '#666' }}>
-            {t('settings.phoneSectionDescription')}
-          </p>
-          {loadingPhone ? (
-            <p style={{ color: '#999' }}>{t('settings.loading')}</p>
-          ) : (
-            <>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => { setPhone(e.target.value); setPhoneSaved(false); }}
-                placeholder="+1 514 555 0123"
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  maxWidth: 280,
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  border: '1px solid #d0d0d0',
-                  fontSize: 16,
-                  marginBottom: 12,
-                  boxSizing: 'border-box'
-                }}
-              />
-              <button
-                onClick={handleSavePhone}
-                disabled={savingPhone}
-                style={{
-                  background: '#1f2937',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: 8,
-                  padding: '10px 20px',
-                  cursor: savingPhone ? 'default' : 'pointer',
-                  opacity: savingPhone ? 0.6 : 1
-                }}
-              >
-                {savingPhone ? t('settings.saving') : t('settings.savePhoneButton')}
+        {error && <div className="pd-alert" style={{ marginBottom: 20 }}>{error}</div>}
+
+        <SettingsGroup title={t('settings.groupAccount')}>
+          <SettingsRow title={t('settings.emailSectionTitle')} description={t('settings.emailSectionDescription')}>
+            <p className="pd-set-value">{email || '—'}</p>
+          </SettingsRow>
+
+          <SettingsRow title={t('settings.languageSectionTitle')} description={t('settings.languageSectionDescription')}>
+            <div className="pd-set-actions">
+              <LanguageToggle onChange={handleLanguageChange} />
+              {savingLanguage && <span className="pd-set-muted">{t('settings.saving')}</span>}
+              {languageSaved && !savingLanguage && <span className="pd-set-ok">{t('settings.saved')}</span>}
+            </div>
+          </SettingsRow>
+
+          <SettingsRow title={t('settings.phoneSectionTitle')} description={t('settings.phoneSectionDescription')}>
+            {loadingPhone ? <p className="pd-set-muted">{t('settings.loading')}</p> : (
+              <>
+                <label className="pd-visually-hidden" htmlFor="settings-phone">{t('settings.phoneSectionTitle')}</label>
+                <input
+                  id="settings-phone"
+                  className="pd-input"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => { setPhone(e.target.value); setPhoneSaved(false); }}
+                  placeholder="+1 514 555 0123"
+                />
+                <div className="pd-set-actions">
+                  <button type="button" className="pd-btn pd-btn-secondary" onClick={handleSavePhone} disabled={savingPhone}>
+                    {savingPhone ? t('settings.saving') : t('settings.saveButton')}
+                  </button>
+                  {phoneSaved && <span className="pd-set-ok">{t('settings.saved')}</span>}
+                </div>
+              </>
+            )}
+          </SettingsRow>
+
+          <SettingsRow title={t('settings.passwordSectionTitle')} description={t('settings.passwordSectionDescription')}>
+            <div className="pd-set-actions">
+              <button type="button" className="pd-btn pd-btn-secondary" onClick={handleSendPasswordReset} disabled={sendingReset}>
+                {sendingReset ? t('settings.sending') : t('settings.changePasswordButton')}
               </button>
-              {phoneSaved && (
-                <span style={{ color: '#1a7f37', marginLeft: 12, fontWeight: 500 }}>
-                  {t('settings.saved')}
-                </span>
-              )}
-            </>
-          )}
-        </section>
-        <SignatureSettings />
-        <EtransferSettings />
-        <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.passwordSectionTitle')}</h2>
-          <p style={{ color: '#666' }}>
-            {t('settings.passwordSectionDescription')}
-          </p>
-          <button
-            onClick={handleSendPasswordReset}
-            disabled={sendingReset}
-            style={{
-              background: '#1f2937',
-              color: 'white',
-              border: 'none',
-              borderRadius: 8,
-              padding: '10px 20px',
-              cursor: sendingReset ? 'default' : 'pointer',
-              opacity: sendingReset ? 0.6 : 1
-            }}
-          >
-            {sendingReset ? t('settings.sending') : t('settings.changePasswordButton')}
-          </button>
-          {resetSent && (
-            <p style={{ color: '#1a7f37', marginTop: 12, fontWeight: 500 }}>
-              {t('settings.resetSentMessage', { email })}
-            </p>
-          )}
-        </section>
+            </div>
+            {resetSent && <p className="pd-set-ok">{t('settings.resetSentMessage', { email })}</p>}
+          </SettingsRow>
+        </SettingsGroup>
+
+        <SettingsGroup title={t('settings.groupDocuments')}>
+          <SignatureSettings />
+          <EtransferSettings />
+        </SettingsGroup>
+
         {!loadingReferral && referral && (
-          <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
-            <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.referralSectionTitle')}</h2>
-            <p style={{ color: '#666' }}>
-              {t('settings.referralSectionDescription')}
-            </p>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-              <div
-                style={{
-                  flex: '1 1 200px',
-                  padding: '12px 16px',
-                  borderRadius: 8,
-                  border: '1px solid #ddd',
-                  background: '#f9f9f9',
-                  fontSize: 20,
-                  fontWeight: 700,
-                  letterSpacing: 2,
-                  fontFamily: 'monospace',
-                  color: '#1f2937',
-                  textAlign: 'center'
-                }}
-              >
-                {referral.referral_code}
+          <SettingsGroup title={t('settings.referralSectionTitle')}>
+            <SettingsRow title={t('settings.referralCodeTitle')} description={t('settings.referralSectionDescription')}>
+              <div className="pd-set-actions">
+                <code className="pd-set-code">{referral.referral_code}</code>
+                <button type="button" className="pd-btn pd-btn-secondary" onClick={handleCopyReferralCode}>
+                  {referralCopied ? t('settings.referralCopied') : t('settings.referralCopyButton')}
+                </button>
               </div>
-              <button
-                onClick={handleCopyReferralCode}
-                style={{
-                  background: '#1f2937',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: 8,
-                  padding: '10px 20px',
-                  cursor: 'pointer'
-                }}
-              >
-                {referralCopied ? t('settings.referralCopied') : t('settings.referralCopyButton')}
-              </button>
-            </div>
-            <p style={{ color: '#666', fontSize: 14 }}>
-              {t('settings.referralStats', { referred: referral.referred_count, rewarded: referral.rewarded_count })}
-            </p>
-            <a
-              href="https://praedium.pro/referral/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ fontSize: 14, color: '#1f2937', fontWeight: 600 }}
-            >
-              {t('settings.referralLearnMore')} →
-            </a>
-          </section>
+              <p className="pd-set-muted">
+                {t('settings.referralStats', { referred: referral.referred_count, rewarded: referral.rewarded_count })}
+              </p>
+              <a className="pd-link-btn" href="https://praedium.pro/referral/" target="_blank" rel="noopener noreferrer">
+                {t('settings.referralLearnMore')} →
+              </a>
+            </SettingsRow>
+          </SettingsGroup>
         )}
 
-        <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24, marginBottom: 24 }}>
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.exportSectionTitle')}</h2>
-          <p style={{ color: '#666' }}>
-            {t('settings.exportSectionDescription')}
-          </p>
-          <button
-            onClick={handleExport}
-            disabled={exporting}
-            style={{
-              background: '#1f2937',
-              color: 'white',
-              border: 'none',
-              borderRadius: 8,
-              padding: '10px 20px',
-              cursor: exporting ? 'default' : 'pointer',
-              opacity: exporting ? 0.6 : 1
-            }}
-          >
-            {exporting ? t('settings.preparingExport') : t('settings.exportButton')}
-          </button>
-        </section>
-
-        <section style={{ border: '1px solid #e2e2e2', borderRadius: 12, padding: 24 }}>
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t('settings.deleteSectionTitle')}</h2>
-          <p style={{ color: '#666' }}>
-            {t('settings.deleteSectionDescription')}
-          </p>
-
-          {deletionStatus ? (
-            <div style={{ color: '#1f2937', fontWeight: 500 }}>
-              {deletionStatus.already_requested
-                ? t('settings.deletionAlreadyRequested', { date: new Date(deletionStatus.deletion_requested_at).toLocaleDateString() })
-                : t('settings.deletionRequested', { date: new Date(deletionStatus.deletion_requested_at).toLocaleDateString() })}
+        <SettingsGroup title={t('settings.groupData')}>
+          <SettingsRow title={t('settings.exportSectionTitle')} description={t('settings.exportSectionDescription')}>
+            <div className="pd-set-actions">
+              <button type="button" className="pd-btn pd-btn-secondary" onClick={handleExport} disabled={exporting}>
+                {exporting ? t('settings.preparingExport') : t('settings.exportButton')}
+              </button>
             </div>
-          ) : (
-            <button
-              onClick={handleDeleteRequest}
-              disabled={requesting}
-              style={{
-                background: 'white',
-                color: '#b3261e',
-                border: '1px solid #b3261e',
-                borderRadius: 8,
-                padding: '10px 20px',
-                cursor: requesting ? 'default' : 'pointer',
-                opacity: requesting ? 0.6 : 1
-              }}
-            >
-              {requesting ? t('settings.submittingRequest') : t('settings.deleteRequestButton')}
-            </button>
-          )}
-        </section>
+          </SettingsRow>
+
+          <SettingsRow title={t('settings.deleteSectionTitle')} description={t('settings.deleteSectionDescription')}>
+            {deletionStatus ? (
+              <p className="pd-set-value">
+                {deletionStatus.already_requested
+                  ? t('settings.deletionAlreadyRequested', { date: new Date(deletionStatus.deletion_requested_at).toLocaleDateString() })
+                  : t('settings.deletionRequested', { date: new Date(deletionStatus.deletion_requested_at).toLocaleDateString() })}
+              </p>
+            ) : (
+              <div className="pd-set-actions">
+                <button type="button" className="pd-btn pd-btn-danger-outline" onClick={handleDeleteRequest} disabled={requesting}>
+                  {requesting ? t('settings.submittingRequest') : t('settings.deleteRequestButton')}
+                </button>
+              </div>
+            )}
+          </SettingsRow>
+        </SettingsGroup>
       </div>
     </AppShell>
   );

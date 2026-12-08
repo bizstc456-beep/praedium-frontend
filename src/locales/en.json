@@ -162,8 +162,8 @@
     "saving": "Saving...",
     "saved": "Saved",
     "saveLanguageFailed": "Failed to save language preference",
-    "phoneSectionTitle": "Phone number",
-    "phoneSectionDescription": "Used for account-related notifications.",
+    "phoneSectionTitle": "Phone for notifications",
+    "phoneSectionDescription": "Where Praedium texts you about your account.",
     "loading": "Loading...",
     "savePhoneButton": "Save phone number",
     "savePhoneFailed": "Failed to save phone number",
@@ -193,7 +193,12 @@
     "submittingRequest": "Submitting request...",
     "deleteRequestButton": "Request account deletion",
     "deleteRequestFailed": "Failed to submit deletion request",
-    "deleteRequestError": "An error occurred while submitting your deletion request"
+    "deleteRequestError": "An error occurred while submitting your deletion request",
+    "groupAccount": "Account",
+    "groupDocuments": "Documents and payments",
+    "groupData": "Your data",
+    "saveButton": "Save",
+    "referralCodeTitle": "Your referral code"
   },
   "reports": {
     "pageTitle": "Reports",
@@ -1242,7 +1247,11 @@
     "mailingAddressPlaceholder": "12 rue Principale, Saint-Constant QC J5A 1A1",
     "contactPhone": "Phone shown on notices",
     "saveContact": "Save contact details",
-    "contactSaved": "Contact details saved."
+    "contactSaved": "Contact details saved.",
+    "rowSignature": "Signature",
+    "rowSignatureDesc": "Draw it once: it’s added to your lease notices and rent receipts.",
+    "rowContact": "Contact details on notices",
+    "rowContactDesc": "Printed on your lease notices so tenants can reach you."
   },
   "tenantRenewal": {
     "kicker": "Lease renewal",
@@ -1359,7 +1368,7 @@
     "checked": "Checked at {{time}}.",
     "nothingYet": "Nothing received yet: Gmail can take a minute or two.",
     "rentPaymentsTitle": "Rent payments",
-    "rentPaymentsIntro": "Shown to your tenants under \"How to pay your rent\" in their portal. Leave empty to use your account email and your name."
+    "rentPaymentsIntro": "Shown to tenants in their portal. Leave empty to use your account email and your name."
   },
   "payRent": {
     "title": "How to pay your rent",

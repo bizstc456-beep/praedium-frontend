@@ -3964,3 +3964,39 @@
 .pd-payrent-form { margin-top: 14px; padding: 14px; border: 1px solid var(--pd-line); border-radius: 12px; background: var(--pd-bg); }
 .pd-payrent-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pd-line); }
 .pd-payrent-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--pd-line); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Settings page: grouped rows ---------- */
+.pd-settings { max-width: 860px; }
+.pd-set-group { margin-bottom: 20px; padding-top: 6px; padding-bottom: 6px; }
+.pd-set-group-title {
+  margin: 14px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--pd-accent);
+}
+.pd-set-row {
+  display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 12px 32px;
+  padding: 20px 0; border-top: 1px solid var(--pd-line);
+}
+.pd-set-group-title + .pd-set-row { border-top: 0; }
+.pd-set-label h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--pd-ink); }
+.pd-set-label p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--pd-ink2); }
+.pd-set-control { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.pd-set-control .pd-field { margin-bottom: 0; }
+.pd-set-control > .pd-input { max-width: 100%; }
+.pd-set-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pd-set-value { margin: 0; font-weight: 600; color: var(--pd-ink); overflow-wrap: anywhere; }
+.pd-set-muted { margin: 0; font-size: 13px; color: var(--pd-ink2); }
+.pd-set-ok { margin: 0; font-size: 13px; font-weight: 600; color: var(--pd-good); }
+.pd-set-code {
+  font-size: 17px; font-weight: 700; letter-spacing: .12em; padding: 8px 14px;
+  border: 1px solid var(--pd-line); border-radius: 8px; background: var(--pd-bg); color: var(--pd-ink);
+}
+.pd-set-control .pd-sig-saved img { height: 56px; }
+.pd-set-control .pd-sigpad-box { max-width: 100%; }
+.pd-set-control a.pd-link-btn { align-self: flex-start; text-decoration: underline; }
+.pd-btn-danger-outline {
+  background: transparent; color: var(--pd-danger); border: 1px solid var(--pd-danger);
+}
+.pd-btn-danger-outline:hover:not(:disabled) { background: var(--pd-danger-soft); }
+@media (max-width: 720px) {
+  .pd-set-row { grid-template-columns: 1fr; gap: 12px; }
+}
