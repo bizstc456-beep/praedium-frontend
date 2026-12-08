@@ -6,6 +6,7 @@ import { apiRequest } from '../utils/api';
 import RentReceipt from '../components/RentReceipt';
 import TenantRenewalCard from '../components/TenantRenewalCard';
 import TenantPayRent from '../components/TenantPayRent';
+import TenantInspections from '../components/TenantInspections';
 
 function formatMoney(cents) {
   const amount = (cents || 0) / 100;
@@ -97,6 +98,7 @@ export default function TenantPortalPage() {
       {tenant && (
         <>
           <TenantRenewalCard />
+          <TenantInspections />
           <div className="pd-chips">
             <div className="pd-chip"><b>{formatMoney(tenant.rent_amount)}</b><span>{t('tenantPortal.monthlyRent')}</span></div>
 

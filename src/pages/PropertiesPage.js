@@ -27,6 +27,7 @@ const EMPTY_TENANT = {
   rent_due_day: '', rent_due_day_custom: false,
   payment_method_pref: 'etransfer',
   auto_confirm_declarations: false,
+  preferred_language: '',
 };
 
 // How the tenant pays -> the method preselected in "Record payment".
@@ -301,6 +302,29 @@ export default function PropertiesPage() {
     setTenantFormOpen({ propertyId });
   };
 
+  // "Create the tenant" from an approved rental application (Listings page)
+  // lands here with the applicant's details in the address bar.
+  useEffect(() => {
+    if (loading) return;
+    const q = new URLSearchParams(window.location.search);
+    const propertyId = q.get('newTenant');
+    if (!propertyId || !properties.some((p) => String(p.id) === propertyId)) return;
+    setFormError('');
+    setTenantForm({
+      ...EMPTY_TENANT,
+      name: q.get('name') || '',
+      email: q.get('email') || '',
+      phone: q.get('phone') || '',
+      unit_label: q.get('unit') || '',
+      rent_amount: q.get('rent') || '',
+      lease_start_date: q.get('start') || '',
+      preferred_language: q.get('lang') || '',
+    });
+    setTenantFormOpen({ propertyId });
+    window.history.replaceState(null, '', window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
+
   // Copy a lease for the next tenant of the same unit: unit, rent, due day
   // and a lease starting the day after the current one ends. In Quebec the new
   // lease must state the lowest rent paid in the last 12 months (section G),
@@ -343,6 +367,7 @@ export default function PropertiesPage() {
         && tenant.rent_due_day !== dayOfDateString(tenant.lease_start_date),
       payment_method_pref: tenant.payment_method_pref || '',
       auto_confirm_declarations: !!tenant.auto_confirm_declarations,
+      preferred_language: tenant.preferred_language || '',
       payment_code: tenant.payment_code || '',
       ...(overrides || {}),
     });
@@ -405,7 +430,8 @@ export default function PropertiesPage() {
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          ...(({ rent_due_day_custom, ...rest }) => rest)(tenantForm),
+          ...(({ rent_due_day_custom, payment_code, ...rest }) => rest)(tenantForm),
+          preferred_language: tenantForm.preferred_language || undefined,
           rent_due_day: tenantForm.rent_due_day === '' ? null : Number(tenantForm.rent_due_day),
           rent_amount: rentCents,
           lowest_rent_disclosed_amount: lowestRentDisclosedCents,
@@ -1065,6 +1091,25 @@ function TenantForm({ form, setForm, onSubmit, onCancel }) {
             <option value="cash">{t('payMethod.cash')}</option>
             <option value="pad" disabled>{t('payMethod.pad')}</option>
             <option value="other">{t('payMethod.other')}</option>
+          </select>
+        </div>
+        <div className="pd-field">
+          <label htmlFor="tenant-language">
+            {t('tenantLang.label')}
+            <span className="pd-info-tip">
+              <span className="pd-info-icon">i</span>
+              <span className="pd-info-bubble">{t('tenantLang.tip')}</span>
+            </span>
+          </label>
+          <select
+            id="tenant-language"
+            className="pd-select"
+            value={form.preferred_language || ''}
+            onChange={(e) => setForm({ ...form, preferred_language: e.target.value })}
+          >
+            <option value="">{t('tenantLang.unset')}</option>
+            <option value="fr">Français</option>
+            <option value="en">English</option>
           </select>
         </div>
         <div className="pd-field">

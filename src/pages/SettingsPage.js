@@ -7,9 +7,13 @@ import { apiRequest } from '../utils/api';
 import SignatureSettings from '../components/SignatureSettings';
 import EtransferSettings from '../components/EtransferSettings';
 import SettingsRow, { SettingsGroup } from '../components/SettingsRow';
+import TeamSettings from '../components/TeamSettings';
+import ApiKeysSettings from '../components/ApiKeysSettings';
+import { useTeamMember } from '../utils/teamContext';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
+  const teamMember = useTeamMember();
   const [exporting, setExporting] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [deletionStatus, setDeletionStatus] = useState(null);
@@ -231,6 +235,13 @@ export default function SettingsPage() {
             </div>
           </SettingsRow>
 
+          {teamMember && (
+            <SettingsRow title={t('team.youAreMember')} description={t(`team.memberDescription_${teamMember.role}`, { owner: teamMember.owner_name })}>
+              <p className="pd-set-value">{t(`team.role_${teamMember.role}`)}</p>
+            </SettingsRow>
+          )}
+
+          {!teamMember && (
           <SettingsRow title={t('settings.phoneSectionTitle')} description={t('settings.phoneSectionDescription')}>
             {loadingPhone ? <p className="pd-set-muted">{t('settings.loading')}</p> : (
               <>
@@ -252,6 +263,7 @@ export default function SettingsPage() {
               </>
             )}
           </SettingsRow>
+          )}
 
           <SettingsRow title={t('settings.passwordSectionTitle')} description={t('settings.passwordSectionDescription')}>
             <div className="pd-set-actions">
@@ -263,12 +275,21 @@ export default function SettingsPage() {
           </SettingsRow>
         </SettingsGroup>
 
-        <SettingsGroup title={t('settings.groupDocuments')}>
-          <SignatureSettings />
-          <EtransferSettings />
-        </SettingsGroup>
+        {teamMember === null && (
+          <>
+            <SettingsGroup title={t('settings.groupDocuments')}>
+              <SignatureSettings />
+              <EtransferSettings />
+            </SettingsGroup>
 
-        {!loadingReferral && referral && (
+            <SettingsGroup title={t('settings.groupTeam')}>
+              <TeamSettings />
+              <ApiKeysSettings />
+            </SettingsGroup>
+          </>
+        )}
+
+        {teamMember === null && !loadingReferral && referral && (
           <SettingsGroup title={t('settings.referralSectionTitle')}>
             <SettingsRow title={t('settings.referralCodeTitle')} description={t('settings.referralSectionDescription')}>
               <div className="pd-set-actions">
@@ -287,6 +308,7 @@ export default function SettingsPage() {
           </SettingsGroup>
         )}
 
+        {teamMember === null && (
         <SettingsGroup title={t('settings.groupData')}>
           <SettingsRow title={t('settings.exportSectionTitle')} description={t('settings.exportSectionDescription')}>
             <div className="pd-set-actions">
@@ -312,6 +334,7 @@ export default function SettingsPage() {
             )}
           </SettingsRow>
         </SettingsGroup>
+        )}
       </div>
     </AppShell>
   );

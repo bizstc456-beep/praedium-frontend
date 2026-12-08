@@ -1,0 +1,200 @@
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import PublicFrame from '../components/PublicFrame';
+import { api, money, longDate, isFr } from '../utils/backend';
+import { includedLabel } from '../utils/listingKit';
+
+const EMPTY = {
+  full_name: '', email: '', phone: '', current_address: '', move_in_date: '', occupants: '',
+  pets: '', smoker: '',
+  current_landlord_name: '', current_landlord_phone: '', years_at_current: '',
+  reference_name: '', reference_phone: '', message: '', consent: false, website: '',
+};
+
+export default function PublicListingPage() {
+  const { slug } = useParams();
+  const { t, i18n } = useTranslation();
+  const lang = isFr(i18n.language) ? 'fr' : 'en';
+  const [listing, setListing] = useState(null);
+  const [error, setError] = useState('');
+  const [photo, setPhoto] = useState(0);
+  const [form, setForm] = useState(EMPTY);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await api(`/api/public/listings/${encodeURIComponent(slug)}`, { auth: 'none' });
+        setListing(data.listing);
+        document.title = `${data.listing.title} · Praedium`;
+      } catch (err) {
+        setError(err.message);
+      }
+    })();
+  }, [slug]);
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    if (!form.consent) { setFormError(t('publicListing.needConsent')); return; }
+    setSending(true);
+    try {
+      await api(`/api/public/listings/${encodeURIComponent(slug)}/apply`, { method: 'POST', auth: 'none', body: { ...form, lang } });
+      setSent(true);
+      window.scrollTo({ top: document.getElementById('apply').offsetTop - 20, behavior: 'smooth' });
+    } catch (err) {
+      setFormError(err.message);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const footer = <span>{t('publicListing.footer')}</span>;
+
+  if (error) {
+    return (
+      <PublicFrame footer={footer}>
+        <div className="pd-card pd-pub-missing">
+          <h1>{t('publicListing.notFoundTitle')}</h1>
+          <p>{t('publicListing.notFoundBody')}</p>
+        </div>
+      </PublicFrame>
+    );
+  }
+  if (!listing) return <PublicFrame footer={footer}><p className="pd-empty">{t('publicListing.loading')}</p></PublicFrame>;
+
+  const l = listing;
+  const closed = l.status !== 'published';
+  const rooms = l.rooms ? String(l.rooms).replace(' 1/2', '½') : null;
+  const where = [l.location.street, l.location.city].filter(Boolean).join(', ');
+  const facts = [
+    rooms,
+    l.bedrooms != null ? t('publicListing.bedrooms', { count: Number(l.bedrooms) }) : null,
+    l.bathrooms ? t('publicListing.bathrooms', { count: Number(l.bathrooms) }) : null,
+    l.size_sqft ? t('publicListing.size', { n: l.size_sqft }) : null,
+  ].filter(Boolean);
+
+  return (
+    <PublicFrame footer={footer}>
+      <article className="pd-pub-listing">
+        {l.photos.length > 0 && (
+          <div className="pd-pub-gallery">
+            <img className="pd-pub-hero" src={l.photos[photo]} alt={t('publicListing.photoAlt', { n: photo + 1, total: l.photos.length })} />
+            {l.photos.length > 1 && (
+              <div className="pd-pub-thumbs" role="list">
+                {l.photos.map((src, i) => (
+                  <button key={src} type="button" role="listitem" className={i === photo ? 'is-on' : ''} onClick={() => setPhoto(i)} aria-label={t('publicListing.photoAlt', { n: i + 1, total: l.photos.length })}>
+                    <img src={src} alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="pd-pub-cols">
+          <div className="pd-pub-info">
+            {closed && <div className="pd-alert">{t('publicListing.closed')}</div>}
+            <h1>{l.title}</h1>
+            <p className="pd-pub-where">{where}{l.location.postal_prefix ? ` (${l.location.postal_prefix})` : ''}</p>
+            <div className="pd-pub-price">
+              <strong>{money(l.rent, lang)}</strong><span>{t('publicListing.perMonth')}</span>
+            </div>
+            <ul className="pd-pub-facts">
+              {l.available_date && <li><span>{t('publicListing.available')}</span><strong>{longDate(l.available_date, lang)}</strong></li>}
+              {facts.length > 0 && <li><span>{t('publicListing.layout')}</span><strong>{facts.join(' · ')}</strong></li>}
+              {l.lease_term && <li><span>{t('publicListing.lease')}</span><strong>{l.lease_term}</strong></li>}
+              <li><span>{t('publicListing.pets')}</span><strong>{t(`publicListing.pets_${l.pets || 'discuss'}`)}</strong></li>
+              <li><span>{t('publicListing.smoking')}</span><strong>{l.smoking_allowed ? t('publicListing.smokingYes') : t('publicListing.smokingNo')}</strong></li>
+            </ul>
+            {l.included.length > 0 && (
+              <>
+                <h2>{t('publicListing.included')}</h2>
+                <ul className="pd-pub-chips">{l.included.map((k) => <li key={k}>{includedLabel(k, lang)}</li>)}</ul>
+              </>
+            )}
+            {l.description && (
+              <>
+                <h2>{t('publicListing.description')}</h2>
+                <p className="pd-pub-desc">{l.description}</p>
+              </>
+            )}
+            {l.landlord_name && <p className="pd-field-hint">{t('publicListing.listedBy', { name: l.landlord_name })}</p>}
+          </div>
+
+          <aside className="pd-card pd-pub-apply" id="apply">
+            {sent ? (
+              <div className="pd-pub-sent" role="status">
+                <h2>{t('publicListing.sentTitle')}</h2>
+                <p>{t('publicListing.sentBody')}</p>
+              </div>
+            ) : closed ? (
+              <p className="pd-empty">{t('publicListing.closedApply')}</p>
+            ) : (
+              <form onSubmit={submit} noValidate>
+                <h2>{t('publicListing.applyTitle')}</h2>
+                <p className="pd-field-hint">{t('publicListing.applyIntro')}</p>
+                {formError && <div className="pd-alert" role="alert">{formError}</div>}
+
+                <div className="pd-field"><label htmlFor="ap-name">{t('publicListing.f_name')} *</label><input id="ap-name" className="pd-input" value={form.full_name} onChange={set('full_name')} autoComplete="name" required /></div>
+                <div className="pd-form-row pd-form-row-tight">
+                  <div className="pd-field"><label htmlFor="ap-email">{t('publicListing.f_email')} *</label><input id="ap-email" type="email" className="pd-input" value={form.email} onChange={set('email')} autoComplete="email" required /></div>
+                  <div className="pd-field"><label htmlFor="ap-phone">{t('publicListing.f_phone')} *</label><input id="ap-phone" type="tel" className="pd-input" value={form.phone} onChange={set('phone')} autoComplete="tel" required /></div>
+                </div>
+                <div className="pd-form-row pd-form-row-tight">
+                  <div className="pd-field"><label htmlFor="ap-movein">{t('publicListing.f_move_in')}</label><input id="ap-movein" type="date" className="pd-input" value={form.move_in_date} onChange={set('move_in_date')} /></div>
+                  <div className="pd-field"><label htmlFor="ap-occ">{t('publicListing.f_occupants')}</label><input id="ap-occ" className="pd-input" inputMode="numeric" value={form.occupants} onChange={set('occupants')} /></div>
+                </div>
+                <div className="pd-field"><label htmlFor="ap-addr">{t('publicListing.f_current_address')}</label><input id="ap-addr" className="pd-input" value={form.current_address} onChange={set('current_address')} autoComplete="street-address" /></div>
+
+                <h3>{t('publicListing.refsTitle')}</h3>
+                <div className="pd-form-row pd-form-row-tight">
+                  <div className="pd-field"><label htmlFor="ap-ll">{t('publicListing.f_current_landlord')}</label><input id="ap-ll" className="pd-input" value={form.current_landlord_name} onChange={set('current_landlord_name')} /></div>
+                  <div className="pd-field"><label htmlFor="ap-llp">{t('publicListing.f_current_landlord_phone')}</label><input id="ap-llp" type="tel" className="pd-input" value={form.current_landlord_phone} onChange={set('current_landlord_phone')} /></div>
+                </div>
+                <div className="pd-field"><label htmlFor="ap-years">{t('publicListing.f_years_at_current')}</label><input id="ap-years" className="pd-input" value={form.years_at_current} onChange={set('years_at_current')} /></div>
+                <div className="pd-form-row pd-form-row-tight">
+                  <div className="pd-field"><label htmlFor="ap-ref">{t('publicListing.f_reference')}</label><input id="ap-ref" className="pd-input" value={form.reference_name} onChange={set('reference_name')} /></div>
+                  <div className="pd-field"><label htmlFor="ap-refp">{t('publicListing.f_reference_phone')}</label><input id="ap-refp" type="tel" className="pd-input" value={form.reference_phone} onChange={set('reference_phone')} /></div>
+                </div>
+
+                <h3>{t('publicListing.otherTitle')}</h3>
+                <div className="pd-form-row pd-form-row-tight">
+                  <div className="pd-field"><label htmlFor="ap-pets">{t('publicListing.f_pets')}</label><input id="ap-pets" className="pd-input" value={form.pets} onChange={set('pets')} placeholder={t('publicListing.petsPlaceholder')} /></div>
+                  <div className="pd-field">
+                    <label htmlFor="ap-smoke">{t('publicListing.f_smoker')}</label>
+                    <select id="ap-smoke" className="pd-select" value={form.smoker} onChange={set('smoker')}>
+                      <option value="">—</option>
+                      <option value="no">{t('publicListing.no')}</option>
+                      <option value="yes">{t('publicListing.yes')}</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="pd-field"><label htmlFor="ap-msg">{t('publicListing.f_message')}</label><textarea id="ap-msg" className="pd-input" rows={4} value={form.message} onChange={set('message')} maxLength={2000} /></div>
+
+                <div className="pd-hp" aria-hidden="true">
+                  <label htmlFor="ap-website">Website</label>
+                  <input id="ap-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
+                </div>
+
+                <label className="pd-checkbox-label pd-consent">
+                  <input type="checkbox" checked={form.consent} onChange={set('consent')} />
+                  <span>{t('publicListing.consent')}</span>
+                </label>
+                <p className="pd-field-hint">{t('publicListing.privacy')}</p>
+                <button type="submit" className="pd-btn pd-btn-primary pd-btn-block" disabled={sending}>
+                  {sending ? t('publicListing.sending') : t('publicListing.send')}
+                </button>
+              </form>
+            )}
+          </aside>
+        </div>
+      </article>
+    </PublicFrame>
+  );
+}

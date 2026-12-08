@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import AppShell from '../components/AppShell';
+import AccountingExport from '../components/AccountingExport';
 import { apiRequest } from '../utils/api';
 import { prepareFileForAi, AI_TIMEOUT_MS, AI_ACCEPT } from '../utils/aiUpload';
 
@@ -600,6 +601,7 @@ export default function ReportsPage() {
       )}
 
       <TaxSummary t={t} />
+      <AccountingExport />
 
       <div className="pd-page-header-row">
         <h2 className="pd-section-title" style={{ margin: 0 }}>{t('reports.expensesHeading')}</h2>

@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
 import LanguagePrompt from './LanguagePrompt';
 import BrandMark from './BrandMark';
+import InstallPrompt from './InstallPrompt';
+import '../styles/dashboard.css';
+import '../styles/features.css';
 import { apiRequest } from '../utils/api';
 
 // Sidebar layout for the tenant-facing portal -- deliberately separate from
@@ -81,7 +84,7 @@ export default function TenantShell({ active, children }) {
         </div>
         <a href="mailto:support@praedium.pro" className="pd-support-link">{t('tenantNav.helpLink')}</a>
       </aside>
-      <main className="pd-main">{children}</main>
+      <main className="pd-main"><InstallPrompt />{children}</main>
       <nav className="pd-tenant-tabbar">
         <Link to="/tenant" className={active === 'rental' ? 'pd-tab current' : 'pd-tab'}>{t('tenantNav.myRental')}</Link>
         <Link to="/tenant/maintenance" className={active === 'maintenance' ? 'pd-tab current' : 'pd-tab'}>{t('tenantNav.maintenance')}</Link>

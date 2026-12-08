@@ -7,6 +7,9 @@ import { apiRequest } from '../utils/api';
 import LanguageToggle from './LanguageToggle';
 import LanguagePrompt from './LanguagePrompt';
 import BrandMark from './BrandMark';
+import AssistantPanel from './AssistantPanel';
+import InstallPrompt from './InstallPrompt';
+import { useTeamMember } from '../utils/teamContext';
 import '../styles/dashboard.css';
 
 // Shared sidebar layout for the logged-in app. Wrap a page's content with
@@ -20,6 +23,7 @@ export default function AppShell({ active, wide, children }) {
   const [now, setNow] = useState(() => Date.now());
   const [showLanguagePrompt, setShowLanguagePrompt] = useState(false);
   const [deletionRequestedAt, setDeletionRequestedAt] = useState(null);
+  const teamMember = useTeamMember();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -161,12 +165,19 @@ export default function AppShell({ active, wide, children }) {
           )}
           <Link to={isAdmin ? '/dashboard' : '/'} className={linkClass('dashboard')} onClick={closeNav}>{t('nav.dashboard')}</Link>
           <Link to="/insights" className={linkClass('insights')} onClick={closeNav}>{t('nav.insights')}</Link>
+          <div className="pd-nav-section-label pd-nav-group">{t('nav.groupRentals')}</div>
           <Link to="/properties" className={linkClass('properties')} onClick={closeNav}>{t('nav.properties')}</Link>
-          <Link to="/reports" className={linkClass('reports')} onClick={closeNav}>{t('nav.reports')}</Link>
+          <Link to="/listings" className={linkClass('listings')} onClick={closeNav}>{t('nav.listings')}</Link>
+          <Link to="/inspections" className={linkClass('inspections')} onClick={closeNav}>{t('nav.inspections')}</Link>
           <Link to="/maintenance" className={linkClass('maintenance')} onClick={closeNav}>{t('nav.maintenance')}</Link>
           <Link to="/renewals" className={linkClass('renewals')} onClick={closeNav}>{t('nav.renewals')}</Link>
           <Link to="/messages" className={linkClass('messages')} onClick={closeNav}>{t('nav.messages')}</Link>
-          <Link to="/payment" className={linkClass('billing')} onClick={closeNav}>{t('nav.billing')}</Link>
+          <div className="pd-nav-section-label pd-nav-group">{t('nav.groupMoney')}</div>
+          <Link to="/reports" className={linkClass('reports')} onClick={closeNav}>{t('nav.reports')}</Link>
+          <Link to="/mileage" className={linkClass('mileage')} onClick={closeNav}>{t('nav.mileage')}</Link>
+          <Link to="/owners" className={linkClass('owners')} onClick={closeNav}>{t('nav.owners')}</Link>
+          <div className="pd-nav-section-label pd-nav-group">{t('nav.groupAccount')}</div>
+          {teamMember === null && <Link to="/payment" className={linkClass('billing')} onClick={closeNav}>{t('nav.billing')}</Link>}
           <Link to="/settings" className={linkClass('settings')} onClick={closeNav}>{t('nav.settings')}</Link>
         </nav>
         <div className="pd-side-bottom">
@@ -176,6 +187,12 @@ export default function AppShell({ active, wide, children }) {
         <Link to="/help" className="pd-support-link" onClick={closeNav}>{t('nav.helpLink')}</Link>
       </aside>
       <main className={`pd-main${wide ? ' pd-main-wide' : ''}`}>
+        {teamMember && (
+          <div className="pd-team-banner" role="status">
+            {t(`team.banner_${teamMember.role}`, { owner: teamMember.owner_name || '' })}
+          </div>
+        )}
+        <InstallPrompt />
         {deletionRequestedAt && (
           <div className="pd-deletion-banner" role="alert">
             <span className="pd-deletion-banner-text">
@@ -189,7 +206,7 @@ export default function AppShell({ active, wide, children }) {
             <Link to="/settings" className="pd-deletion-banner-cta" onClick={closeNav}>{t('nav.deletionBannerCta')}</Link>
           </div>
         )}
-        {trialCountdown && (
+        {trialCountdown && !teamMember && (
           <div className="pd-trial-banner" role="status">
             <span className="pd-trial-banner-text">
               {trialCountdown.expired
@@ -205,6 +222,7 @@ export default function AppShell({ active, wide, children }) {
         )}
         {children}
       </main>
+      <AssistantPanel />
     </div>
   );
 }

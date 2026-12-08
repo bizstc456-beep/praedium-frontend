@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import './App.css';
 import LoginPage from './pages/LoginPage';
@@ -30,6 +30,16 @@ import CookieConsentBanner from './components/CookieConsentBanner';
 import { ADMIN_EMAILS } from './utils/adminEmails';
 import { apiRequest } from './utils/api';
 import { supabase, supabaseTenant } from './utils/supabaseClient';
+
+// Newer pages load on demand, so the first screen stays fast.
+const ListingsPage = lazy(() => import('./pages/ListingsPage'));
+const PublicListingPage = lazy(() => import('./pages/PublicListingPage'));
+const InspectionsPage = lazy(() => import('./pages/InspectionsPage'));
+const InspectionEditorPage = lazy(() => import('./pages/InspectionEditorPage'));
+const MileagePage = lazy(() => import('./pages/MileagePage'));
+const OwnersPage = lazy(() => import('./pages/OwnersPage'));
+const OwnerPortalPage = lazy(() => import('./pages/OwnerPortalPage'));
+const JoinTeamPage = lazy(() => import('./pages/JoinTeamPage'));
 
 // Sends a GA4 page_view on every client-side route change (SPA navigations
 // don't trigger a normal page load, so gtag's automatic pageview misses them).
@@ -134,6 +144,7 @@ function App() {
       <Router>
         <AnalyticsTracker />
         <CookieConsentBanner />
+        <Suspense fallback={<div className="loading-container"><div className="spinner"></div></div>}>
         <Routes>
           <Route path="/login" element={!user ? <LoginPage /> : <Navigate to="/" />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -154,6 +165,14 @@ function App() {
           <Route path="/tenant" element={tenantUser ? <TenantPortalPage /> : <Navigate to="/tenant/login" />} />
           <Route path="/tenant/maintenance" element={tenantUser ? <TenantMaintenancePage /> : <Navigate to="/tenant/login" />} />
           <Route path="/renewals" element={gated(<LeaseRenewalsPage />)} />
+          <Route path="/listings" element={gated(<ListingsPage />)} />
+          <Route path="/inspections" element={gated(<InspectionsPage />)} />
+          <Route path="/inspections/:id" element={gated(<InspectionEditorPage />)} />
+          <Route path="/mileage" element={gated(<MileagePage />)} />
+          <Route path="/owners" element={gated(<OwnersPage />)} />
+          <Route path="/l/:slug" element={<PublicListingPage />} />
+          <Route path="/owner/:token" element={<OwnerPortalPage />} />
+          <Route path="/join/:token" element={<JoinTeamPage />} />
           <Route path="/terms" element={<TermsOfServicePage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/" element={isAdmin ? (user ? <AdminDashboardPage /> : <Navigate to="/login" />) : gated(<DashboardPage />)} />
@@ -161,6 +180,7 @@ function App() {
           <Route path="/help" element={user ? <HelpPage /> : <Navigate to="/login" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </Router>
     </ErrorBoundary>
   );
