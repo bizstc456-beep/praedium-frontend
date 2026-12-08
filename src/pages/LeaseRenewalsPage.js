@@ -5,6 +5,7 @@ import AppShell from '../components/AppShell';
 import { apiRequest } from '../utils/api';
 import { formatUnitLabel } from '../utils/formatUnitLabel';
 import RenewalNotice from '../components/RenewalNotice';
+import { downloadFile } from '../utils/downloadFile';
 
 const STATUS_META = {
   upcoming: { labelKey: 'leaseRenewals.statusUpcoming', badge: 'neutral' },
@@ -162,6 +163,24 @@ export default function LeaseRenewalsPage() {
     return null;
   };
 
+  const downloadPdf = async (renewal) => {
+    setError('');
+    try {
+      const session = await getSession();
+      if (!session) {
+        setError(t('leaseRenewals.pleaseLogIn'));
+        return;
+      }
+      await downloadFile(`${process.env.REACT_APP_BACKEND_URL}/api/tenants/${renewal.tenant_id}/renewal-notice/pdf`, session.access_token);
+    } catch (err) {
+      setError(err.message || t('leaseRenewals.updateFailed'));
+    }
+  };
+
+  const formatDateTime = (value) => (value
+    ? new Date(value).toLocaleString(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    : '');
+
   const visible = filter === 'attention'
     ? renewals.filter((r) => !r.renewal_notice_sent_at && (r.status === 'in_window' || r.status === 'window_passed'))
     : renewals;
@@ -273,18 +292,37 @@ export default function LeaseRenewalsPage() {
                               {t('leaseRenewals.undo')}
                             </button>
                           </div>
+                          {r.has_notice && (
+                            <button type="button" className="pd-link-btn" onClick={() => downloadPdf(r)}>
+                              {r.renewal_response_source === 'tenant' ? t('leaseRenewals.downloadSignedPdf') : t('leaseRenewals.downloadPdf')}
+                            </button>
+                          )}
+                          {r.renewal_response_source === 'tenant' && (
+                            <span className="pd-badge good">
+                              ✍ {t('leaseRenewals.signedOnline', { date: formatDateTime(r.renewal_tenant_signed_at) })}
+                            </span>
+                          )}
                           <label className="pd-visually-hidden" htmlFor={`renewal-response-${r.tenant_id}`}>{t('leaseRenewals.tenantAnswer')}</label>
                           <select
                             id={`renewal-response-${r.tenant_id}`}
                             className="pd-select pd-renewal-response"
                             value={r.renewal_response || ''}
                             disabled={updatingId === r.tenant_id}
-                            onChange={(e) => setResponse(r, e.target.value)}
+                            onChange={(e) => {
+                              if (r.renewal_response_source === 'tenant' && !window.confirm(t('leaseRenewals.resetSignedConfirm'))) return;
+                              setResponse(r, e.target.value);
+                            }}
                           >
                             <option value="">{t('leaseRenewals.answerWaiting')}</option>
-                            <option value="accepted">{t('leaseRenewals.answerAccepted')}</option>
-                            <option value="refused">{t('leaseRenewals.answerRefused')}</option>
-                            <option value="leaving">{t('leaseRenewals.answerLeaving')}</option>
+                            {['accepted', 'refused', 'leaving'].map((v) => (
+                              <option
+                                key={v}
+                                value={v}
+                                disabled={r.renewal_response_source === 'tenant' && v !== r.renewal_response}
+                              >
+                                {t(`leaseRenewals.answer${v.charAt(0).toUpperCase()}${v.slice(1)}`)}
+                              </option>
+                            ))}
                           </select>
                           {followUpText(r) && (
                             <p className={`pd-renewal-follow ${followUpText(r).tone}`}>{followUpText(r).text}</p>

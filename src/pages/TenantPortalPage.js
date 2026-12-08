@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import TenantShell from '../components/TenantShell';
 import { apiRequest } from '../utils/api';
 import RentReceipt from '../components/RentReceipt';
+import TenantRenewalCard from '../components/TenantRenewalCard';
 
 function formatMoney(cents) {
   const amount = (cents || 0) / 100;
@@ -33,6 +34,7 @@ export default function TenantPortalPage() {
   const [property, setProperty] = useState(null);
   const [payments, setPayments] = useState([]);
   const [landlordName, setLandlordName] = useState(null);
+  const [landlordSignature, setLandlordSignature] = useState(null);
   const [openReceipt, setOpenReceipt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -60,6 +62,7 @@ export default function TenantPortalPage() {
       setTenant(meData.tenant);
       setProperty(meData.property);
       setLandlordName(meData.landlord_name || null);
+      setLandlordSignature(meData.landlord_signature || null);
       setPayments(paymentsData.payments || []);
     } catch (err) {
       console.error('Error loading tenant portal:', err);
@@ -90,6 +93,7 @@ export default function TenantPortalPage() {
       {error && <div className="pd-alert-danger">{error}</div>}
       {tenant && (
         <>
+          <TenantRenewalCard />
           <div className="pd-chips">
             <div className="pd-chip"><b>{formatMoney(tenant.rent_amount)}</b><span>{t('tenantPortal.monthlyRent')}</span></div>
 
@@ -157,6 +161,7 @@ export default function TenantPortalPage() {
                               payment_method: p.payment_method,
                               tenant_name: tenant.name,
                               landlord_name: landlordName,
+                              landlord_signature: landlordSignature,
                               address: property ? property.address : null,
                               unit_label: tenant.unit_label,
                             })}

@@ -3868,36 +3868,42 @@
 .pd-renewal-follow.warn { color: var(--pd-warn); font-weight: 600; }
 .pd-link-btn:disabled { opacity: .5; cursor: default; }
 
-.pd-print-root { display: none; }
-
-/* Printing (notice and receipt): zero page margins stop Chrome and Safari
-   from adding their date / URL header and footer; each printed block's own
-   padding is the real margin. */
+/* Printing (receipts): zero page margins stop Chrome and Safari from adding
+   their date / URL header and footer; the receipt's own padding is the margin.
+   Lease notices download as real PDFs instead (made by the server). */
 @page { size: letter; margin: 0; }
 
-/* Printing the notice: only .pd-print-root (a direct child of <body>) is
-   laid out, from the top of the page, on one letter page. */
-@media print {
-  html, body.pd-printing-notice { height: auto !important; min-height: 0 !important; overflow: visible !important; }
-  body.pd-printing-notice { background: #fff !important; margin: 0 !important; }
-  body.pd-printing-notice > *:not(.pd-print-root) { display: none !important; }
-  body.pd-printing-notice .pd-print-root {
-    display: block;
-    padding: 0.6in 0.8in 0;
-    break-after: avoid;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .pd-print-root .pd-notice { font-size: 13.5px !important; line-height: 1.55 !important; }
-  .pd-print-root .pd-notice h1 { font-size: 22px !important; margin: 14px 0 2px !important; }
-  .pd-print-root .pd-notice p { margin-top: 0 !important; margin-bottom: 10px !important; }
-  .pd-print-root .pd-notice h1 + p { margin-bottom: 20px !important; padding-bottom: 14px; border-bottom: 1px solid #e8ddc3; }
-  .pd-print-root .pd-notice ul { margin: 0 0 14px !important; }
-  .pd-print-root .pd-notice li { margin: 0 0 5px !important; }
-  .pd-print-root .pd-notice table { margin: 0 0 20px !important; font-size: 13.5px !important; }
-  .pd-print-root .pd-notice a { color: inherit !important; text-decoration: none !important; }
-  .pd-print-root .pd-notice .pd-notice-sign { margin-top: 34px !important; margin-bottom: 2px !important; }
-  .pd-print-root .pd-notice .pd-notice-reply { margin-top: 22px; padding-top: 16px !important; break-inside: avoid; }
-  .pd-print-root .pd-notice .pd-notice-reply p { margin-bottom: 9px !important; }
-  .pd-print-root .pd-notice .pd-notice-reply p:last-child { margin-top: 20px !important; margin-bottom: 0 !important; }
+/* ---------- Signatures ---------- */
+.pd-sigpad { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pd-sigpad-box {
+  position: relative; width: 100%; max-width: 460px;
+  border: 1.5px dashed var(--pd-accent-2); border-radius: 12px; background: #fff;
+  touch-action: none;
 }
+.pd-sigpad-box canvas { display: block; width: 100%; cursor: crosshair; touch-action: none; border-radius: 12px; }
+.pd-sigpad-line { position: absolute; left: 18px; right: 18px; bottom: 32px; border-bottom: 1px solid var(--pd-line); pointer-events: none; }
+.pd-sigpad-hint { position: absolute; left: 20px; bottom: 38px; font-size: 13px; color: var(--pd-ink2); pointer-events: none; }
+.pd-sig-saved { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.pd-sig-saved img { height: 64px; max-width: 260px; object-fit: contain; padding: 8px 14px; border: 1px solid var(--pd-line); border-radius: 10px; background: #fff; }
+.pd-sig-saved-actions { display: flex; align-items: center; gap: 14px; }
+.pd-sig-ok { margin-left: 12px; color: var(--pd-good); font-weight: 600; font-size: 13.5px; }
+.pd-check-row { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 13.5px; cursor: pointer; flex-wrap: wrap; }
+.pd-sig-thumb { height: 28px; max-width: 120px; object-fit: contain; }
+.pd-receipt-signature { display: flex; flex-direction: column; align-items: flex-start; margin: 14px 0 0; }
+.pd-receipt-signature img { height: 42px; max-width: 200px; object-fit: contain; }
+.pd-receipt-signature span { font-size: 12px; color: var(--pd-ink2); border-top: 1px solid var(--pd-line); padding-top: 4px; min-width: 180px; }
+
+/* Tenant portal: answer the lease notice */
+.pd-tenant-renewal.is-open { border-color: var(--pd-accent-2); box-shadow: 0 0 0 3px var(--pd-accent-soft); }
+.pd-tenant-renewal-lead { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--pd-ink); }
+.pd-tenant-renewal-links { display: flex; gap: 18px; flex-wrap: wrap; margin: 0 0 12px; }
+.pd-answer-options { display: flex; flex-direction: column; gap: 8px; }
+.pd-answer-option {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+  border: 1px solid var(--pd-line); border-radius: 12px; cursor: pointer; background: var(--pd-card);
+}
+.pd-answer-option.is-selected { border-color: var(--pd-accent); background: var(--pd-accent-soft); }
+.pd-answer-option input { margin-top: 3px; accent-color: var(--pd-accent); }
+.pd-answer-option span { display: flex; flex-direction: column; gap: 2px; }
+.pd-answer-option strong { font-size: 14px; color: var(--pd-ink); }
+.pd-answer-option small { font-size: 12.5px; color: var(--pd-ink2); line-height: 1.45; }

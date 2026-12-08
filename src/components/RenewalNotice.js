@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../utils/supabaseClient';
 import { apiRequest } from '../utils/api';
 import { computeTalIncrease, talRateFor } from '../utils/talRentIncrease';
+import { downloadFile } from '../utils/downloadFile';
 
 // Calendar math on "YYYY-MM-DD" strings (no time zone shift).
 function addDays(value, n) {
@@ -62,6 +63,8 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
     landlordPhone: sender.phone || '',
   });
   const [rentTouched, setRentTouched] = useState(!!renewal.renewal_new_rent);
+  const [profile, setProfile] = useState(null); // saved signature + contact details
+  const [useSignature, setUseSignature] = useState(true);
   const [step, setStep] = useState('terms');
   const [previewHtml, setPreviewHtml] = useState('');
   const [busy, setBusy] = useState('');
@@ -80,6 +83,30 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
       setForm((f) => ({ ...f, newRent: String(Math.round(result.newRent)) }));
     }
   }, [result.newRent, rentTouched, calc.rent]);
+
+  // Saved signature and contact details (Settings).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+        const data = await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/account`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        if (cancelled) return;
+        setProfile(data);
+        setForm((f) => ({
+          ...f,
+          landlordAddress: f.landlordAddress || data.mailing_address || '',
+          landlordPhone: f.landlordPhone || data.contact_phone || '',
+        }));
+      } catch {
+        /* the form still works by hand */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   // Taxes and insurance from the expenses recorded for this building.
   useEffect(() => {
@@ -129,12 +156,6 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose, busy]);
 
-  useEffect(() => {
-    if (step !== 'preview') return undefined;
-    document.body.classList.add('pd-printing-notice');
-    return () => document.body.classList.remove('pd-printing-notice');
-  }, [step]);
-
   const send = async (action) => {
     setError('');
     setBusy(action);
@@ -142,6 +163,14 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error(t('leaseRenewals.pleaseLogIn'));
       saveSender({ name: form.landlordName, address: form.landlordAddress, phone: form.landlordPhone });
+      // Keep the address and phone in Settings so the next notice is ready.
+      if (profile && (form.landlordAddress !== (profile.mailing_address || '') || form.landlordPhone !== (profile.contact_phone || ''))) {
+        apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/account`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ mailing_address: form.landlordAddress, contact_phone: form.landlordPhone }),
+        }).then((d) => setProfile(d)).catch(() => {});
+      }
       const data = await apiRequest(`${process.env.REACT_APP_BACKEND_URL}/api/tenants/${renewal.tenant_id}/renewal-notice`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
@@ -155,6 +184,7 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
           landlord_name: form.landlordName,
           landlord_address: form.landlordAddress,
           landlord_phone: form.landlordPhone,
+          use_signature: useSignature,
         }),
       });
       setPreviewHtml(data.notice_html);
@@ -176,9 +206,18 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
     if (data) { setStep('preview'); setDone(''); }
   };
 
-  const print = async () => {
+  const downloadPdf = async () => {
     const data = await send('save');
-    if (data) window.print();
+    if (!data) return;
+    setBusy('pdf');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      await downloadFile(`${process.env.REACT_APP_BACKEND_URL}/api/tenants/${renewal.tenant_id}/renewal-notice/pdf`, session.access_token);
+    } catch (err) {
+      setError(err.message || t('renewalNotice.failed'));
+    } finally {
+      setBusy('');
+    }
   };
 
   const emailIt = async () => {
@@ -305,6 +344,17 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
                 <input id="rn-phone" className="pd-input" value={form.landlordPhone} onChange={setF('landlordPhone')} />
               </div>
             </div>
+            {profile && (profile.signature_png ? (
+              <label className="pd-check-row" htmlFor="rn-use-signature">
+                <input id="rn-use-signature" type="checkbox" checked={useSignature} onChange={(e) => setUseSignature(e.target.checked)} />
+                <span>{t('renewalNotice.useSignature')}</span>
+                <img src={profile.signature_png} alt="" className="pd-sig-thumb" />
+              </label>
+            ) : (
+              <p className="pd-ai-hint">
+                {t('renewalNotice.noSignature')} <Link to="/settings">{t('renewalNotice.addSignature')}</Link>
+              </p>
+            ))}
             <div className="pd-field">
               <label htmlFor="rn-address">{t('renewalNotice.yourAddress')}</label>
               <input id="rn-address" className="pd-input" value={form.landlordAddress} onChange={setF('landlordAddress')}
@@ -324,9 +374,6 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
         {step === 'preview' && (
           <>
             <div className="pd-notice-paper" dangerouslySetInnerHTML={{ __html: previewHtml }} />
-            {/* Printed copy: a direct child of <body>, so the print styles can
-                hide the whole app and lay the notice out from the top of the page. */}
-            {createPortal(<div className="pd-print-root" dangerouslySetInnerHTML={{ __html: previewHtml }} />, document.body)}
             <p className="pd-ai-hint pd-notice-actions">{t('renewalNotice.deliveryTip')}</p>
             {error && <div className="pd-alert pd-notice-actions">{error}</div>}
             {done && <div className="pd-alert-success pd-notice-actions" style={{ marginBottom: 12 }}>{done}</div>}
@@ -334,8 +381,8 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
               <button type="button" className="pd-btn pd-btn-secondary" onClick={() => { setStep('terms'); setDone(''); }} disabled={!!busy}>
                 {t('renewalNotice.back')}
               </button>
-              <button type="button" className="pd-btn pd-btn-secondary" onClick={print} disabled={!!busy}>
-                {busy === 'save' ? t('renewalNotice.working') : t('renewalNotice.print')}
+              <button type="button" className="pd-btn pd-btn-secondary" onClick={downloadPdf} disabled={!!busy}>
+                {busy === 'save' || busy === 'pdf' ? t('renewalNotice.working') : t('renewalNotice.downloadPdf')}
               </button>
               <button type="button" className="pd-btn pd-btn-secondary" onClick={emailIt} disabled={!!busy || !renewal.has_email}
                 title={renewal.has_email ? '' : t('renewalNotice.noEmail')}>

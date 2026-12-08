@@ -54,6 +54,12 @@ export default function RentReceipt({ receipt, onClose }) {
             {receipt.landlord_name && <div><dt>{t('receipt.receivedBy')}</dt><dd>{receipt.landlord_name}</dd></div>}
             <div><dt>{t('receipt.number')}</dt><dd>{receipt.receipt_number}</dd></div>
           </dl>
+          {receipt.landlord_signature && /^data:image\/png;base64,/.test(receipt.landlord_signature) && (
+            <div className="pd-receipt-signature">
+              <img src={receipt.landlord_signature} alt="" />
+              <span>{receipt.landlord_name ? t('receipt.signedBy', { name: receipt.landlord_name }) : t('receipt.receivedBy')}</span>
+            </div>
+          )}
           <p className="pd-receipt-foot">{t('receipt.footer')}</p>
         </div>
         {receipt.emailed_to && <div className="pd-alert-success pd-receipt-actions" style={{ marginTop: 14 }}>{t('receipt.emailedTo', { email: receipt.emailed_to })}</div>}

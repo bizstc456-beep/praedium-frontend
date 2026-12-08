@@ -666,7 +666,11 @@
     "followAccepted": "Le nouveau loyer de {{rent}} s'appliquera automatiquement le {{date}}.",
     "followAcceptedNoRent": "Acceptée. Mettez le loyer à jour dans la fiche du locataire à la date d'entrée en vigueur.",
     "followRefused": "Pour demander au TAL de fixer le loyer, faites la demande d'ici le {{date}}. Sinon, le bail est reconduit aux mêmes conditions.",
-    "followLeaving": "Le locataire part à la fin du bail. Le temps est venu de trouver le prochain locataire."
+    "followLeaving": "Le locataire part à la fin du bail. Le temps est venu de trouver le prochain locataire.",
+    "downloadPdf": "Télécharger l’avis (PDF)",
+    "downloadSignedPdf": "Télécharger l’avis signé (PDF)",
+    "signedOnline": "Signé en ligne le {{date}}",
+    "resetSignedConfirm": "Le locataire a signé cette réponse en ligne. La remettre à « En attente de réponse » pour qu’il puisse répondre de nouveau?"
   },
   "tenantMaintenance": {
     "title": "Entretien",
@@ -1100,7 +1104,8 @@
     "footer": "Conservez ce reçu comme preuve de paiement.",
     "emailedTo": "Une copie a été envoyée à {{email}}.",
     "close": "Fermer",
-    "print": "Imprimer / Enregistrer en PDF"
+    "print": "Imprimer / Enregistrer en PDF",
+    "signedBy": "Signé par {{name}}"
   },
   "aiInsights": {
     "menu": "Habitudes de paiement",
@@ -1206,7 +1211,6 @@
     "working": "En cours…",
     "close": "Fermer",
     "back": "Modifier",
-    "print": "Imprimer / Enregistrer en PDF",
     "email": "Envoyer par courriel au locataire",
     "noEmail": "Ce locataire n'a pas d'adresse courriel.",
     "delivered": "Je l'ai remis moi-même",
@@ -1214,6 +1218,57 @@
     "emailed": "Envoyé à {{email}} et marqué comme envoyé. Gardez aussi une copie imprimée signée comme preuve.",
     "markedSent": "Marqué comme envoyé. Nous vous rappellerons les prochaines étapes.",
     "deliveryTip": "Conseil : remettez-le en main propre et faites signer votre copie par le locataire, ou envoyez-le par courrier recommandé, pour prouver la date de réception. Un courriel seul peut être difficile à prouver.",
-    "failed": "Impossible de préparer l'avis pour le moment."
+    "failed": "Impossible de préparer l'avis pour le moment.",
+    "useSignature": "Signer avec ma signature enregistrée",
+    "noSignature": "Vous voulez que l’avis soit signé pour vous?",
+    "addSignature": "Enregistrez votre signature dans les Paramètres",
+    "downloadPdf": "Télécharger le PDF"
+  },
+  "signature": {
+    "padLabel": "Zone de signature : dessinez votre signature",
+    "signHere": "Signez ici",
+    "clear": "Effacer",
+    "sectionTitle": "Signature et coordonnées",
+    "sectionDescription": "Dessinez votre signature une seule fois. Praedium l’ajoute aux avis de modification de bail et aux reçus de loyer que vous envoyez. L’adresse et le téléphone figurent sur vos avis pour que les locataires puissent vous joindre.",
+    "yourSignature": "Votre signature enregistrée",
+    "redraw": "En dessiner une nouvelle",
+    "remove": "Supprimer",
+    "save": "Enregistrer la signature",
+    "cancel": "Annuler",
+    "drawFirst": "Dessinez d’abord votre signature dans la zone.",
+    "savedMsg": "Signature enregistrée.",
+    "removedMsg": "Signature supprimée.",
+    "mailingAddress": "Adresse postale",
+    "mailingAddressPlaceholder": "12, rue Principale, Saint-Constant (Québec) J5A 1A1",
+    "contactPhone": "Téléphone affiché sur les avis",
+    "saveContact": "Enregistrer les coordonnées",
+    "contactSaved": "Coordonnées enregistrées."
+  },
+  "tenantRenewal": {
+    "kicker": "Renouvellement du bail",
+    "title": "Votre locateur vous a envoyé un avis de modification du bail",
+    "titleAnswered": "Avis de modification du bail",
+    "lead": "Loyer proposé : {{rent}} par mois, à compter du {{date}}.",
+    "answerBy": "Merci de répondre d’ici le {{date}}. Sans réponse dans le mois suivant sa réception, vous êtes réputé accepter.",
+    "youAnswered": "Votre réponse : {{answer}} Signée en ligne le {{date}}. Votre locateur a été avisé.",
+    "landlordRecorded": "Votre locateur a inscrit votre réponse : {{answer}}",
+    "readNotice": "Lire l’avis",
+    "hideNotice": "Masquer l’avis",
+    "downloadPdf": "Télécharger le PDF",
+    "yourAnswer": "Votre réponse",
+    "signature": "Votre signature",
+    "option_accepted": "J’accepte les modifications.",
+    "option_refused": "Je refuse les modifications et je reste.",
+    "option_leaving": "Je quitterai le logement à la fin du bail.",
+    "explain_accepted": "Votre bail est reconduit avec le nouveau loyer et les nouvelles conditions.",
+    "explain_refused": "Vous continuez d’habiter le logement. Votre locateur peut demander au Tribunal administratif du logement (TAL) de fixer le loyer.",
+    "explain_leaving": "Vous quittez le logement à la fin de votre bail actuel.",
+    "chooseAnswer": "Choisissez d’abord votre réponse.",
+    "signFirst": "Signez dans la zone avant d’envoyer.",
+    "confirm": "Envoyer cette réponse à votre locateur : « {{answer}} »? Vous ne pourrez plus la modifier en ligne ensuite.",
+    "send": "Signer et envoyer ma réponse",
+    "sending": "Envoi…",
+    "failed": "Votre réponse n’a pas pu être envoyée. Réessayez dans un moment.",
+    "legal": "Votre réponse signée est enregistrée avec la date et l’heure, et votre locateur en reçoit une copie. Questions sur vos droits : Tribunal administratif du logement (tal.gouv.qc.ca)."
   }
 }

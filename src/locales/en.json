@@ -666,7 +666,11 @@
     "followAccepted": "New rent {{rent}} applies automatically on {{date}}.",
     "followAcceptedNoRent": "Accepted. Update the rent on the tenant when it takes effect.",
     "followRefused": "To ask the TAL to set the rent, apply by {{date}}. Otherwise the lease renews on the same terms.",
-    "followLeaving": "The tenant leaves when the lease ends. Time to find the next tenant."
+    "followLeaving": "The tenant leaves when the lease ends. Time to find the next tenant.",
+    "downloadPdf": "Download the notice (PDF)",
+    "downloadSignedPdf": "Download the signed notice (PDF)",
+    "signedOnline": "Signed online {{date}}",
+    "resetSignedConfirm": "The tenant signed this answer online. Set it back to \"Waiting for answer\" so they can answer again?"
   },
   "tenantMaintenance": {
     "title": "Maintenance",
@@ -1100,7 +1104,8 @@
     "footer": "Keep this receipt as proof of payment.",
     "emailedTo": "A copy was emailed to {{email}}.",
     "close": "Close",
-    "print": "Print / Save as PDF"
+    "print": "Print / Save as PDF",
+    "signedBy": "Signed by {{name}}"
   },
   "aiInsights": {
     "menu": "Payment insights",
@@ -1206,7 +1211,6 @@
     "working": "Working…",
     "close": "Close",
     "back": "Edit",
-    "print": "Print / Save as PDF",
     "email": "Email it to the tenant",
     "noEmail": "This tenant has no email address.",
     "delivered": "I delivered it myself",
@@ -1214,6 +1218,57 @@
     "emailed": "Sent to {{email}} and marked as sent. Keep a printed, signed copy as proof too.",
     "markedSent": "Marked as sent. We'll remind you of the next steps.",
     "deliveryTip": "Tip: give it in person and have the tenant sign your copy, or send it by registered mail, so you can prove when they received it. Email alone can be hard to prove.",
-    "failed": "Could not prepare the notice right now."
+    "failed": "Could not prepare the notice right now.",
+    "useSignature": "Sign with my saved signature",
+    "noSignature": "Want the notice signed for you?",
+    "addSignature": "Save your signature in Settings",
+    "downloadPdf": "Download PDF"
+  },
+  "signature": {
+    "padLabel": "Signature box: draw your signature",
+    "signHere": "Sign here",
+    "clear": "Clear",
+    "sectionTitle": "Signature and contact details",
+    "sectionDescription": "Draw your signature once. Praedium adds it to the lease notices and rent receipts you send. The address and phone appear on your notices so tenants can reach you.",
+    "yourSignature": "Your saved signature",
+    "redraw": "Draw a new one",
+    "remove": "Remove",
+    "save": "Save signature",
+    "cancel": "Cancel",
+    "drawFirst": "Draw your signature in the box first.",
+    "savedMsg": "Signature saved.",
+    "removedMsg": "Signature removed.",
+    "mailingAddress": "Mailing address",
+    "mailingAddressPlaceholder": "12 rue Principale, Saint-Constant QC J5A 1A1",
+    "contactPhone": "Phone shown on notices",
+    "saveContact": "Save contact details",
+    "contactSaved": "Contact details saved."
+  },
+  "tenantRenewal": {
+    "kicker": "Lease renewal",
+    "title": "Your landlord sent you a notice to modify your lease",
+    "titleAnswered": "Lease modification notice",
+    "lead": "Proposed rent: {{rent}} a month, starting {{date}}.",
+    "answerBy": "Please answer by {{date}}. If you don’t answer within one month of receiving it, you are deemed to accept.",
+    "youAnswered": "You answered: {{answer}} Signed online on {{date}}. Your landlord has been notified.",
+    "landlordRecorded": "Your landlord recorded your answer: {{answer}}",
+    "readNotice": "Read the notice",
+    "hideNotice": "Hide the notice",
+    "downloadPdf": "Download PDF",
+    "yourAnswer": "Your answer",
+    "signature": "Your signature",
+    "option_accepted": "I accept the changes.",
+    "option_refused": "I refuse the changes and I will stay.",
+    "option_leaving": "I will leave when the lease ends.",
+    "explain_accepted": "Your lease renews with the new rent and conditions.",
+    "explain_refused": "You keep living in the dwelling. Your landlord may ask the Tribunal administratif du logement (TAL) to set the rent.",
+    "explain_leaving": "You move out at the end of your current lease.",
+    "chooseAnswer": "Choose your answer first.",
+    "signFirst": "Sign in the box before sending.",
+    "confirm": "Send this answer to your landlord: \"{{answer}}\"? You can’t change it online afterwards.",
+    "send": "Sign and send my answer",
+    "sending": "Sending…",
+    "failed": "Your answer could not be sent. Try again in a moment.",
+    "legal": "Your signed answer is saved with the date and time, and your landlord receives a copy. Questions about your rights: the Tribunal administratif du logement (tal.gouv.qc.ca)."
   }
 }
