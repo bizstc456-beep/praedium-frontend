@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../utils/supabaseClient';
 import { apiRequest } from '../utils/api';
@@ -323,6 +324,9 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
         {step === 'preview' && (
           <>
             <div className="pd-notice-paper" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+            {/* Printed copy: a direct child of <body>, so the print styles can
+                hide the whole app and lay the notice out from the top of the page. */}
+            {createPortal(<div className="pd-print-root" dangerouslySetInnerHTML={{ __html: previewHtml }} />, document.body)}
             <p className="pd-ai-hint pd-notice-actions">{t('renewalNotice.deliveryTip')}</p>
             {error && <div className="pd-alert pd-notice-actions">{error}</div>}
             {done && <div className="pd-alert-success pd-notice-actions" style={{ marginBottom: 12 }}>{done}</div>}

@@ -3868,15 +3868,33 @@
 .pd-renewal-follow.warn { color: var(--pd-warn); font-weight: 600; }
 .pd-link-btn:disabled { opacity: .5; cursor: default; }
 
+.pd-print-root { display: none; }
+
+/* Printing the notice: only .pd-print-root (a direct child of <body>) is
+   laid out, from the top of the page, on one letter page. Zero page margins
+   also stop the browser from adding its date / URL header and footer; the
+   padding below is the real margin. */
+@page pd-notice { size: letter; margin: 0; }
 @media print {
-  body.pd-printing-notice * { visibility: hidden !important; }
-  body.pd-printing-notice .pd-notice-paper,
-  body.pd-printing-notice .pd-notice-paper * { visibility: visible !important; }
-  body.pd-printing-notice .pd-notice-paper {
-    position: absolute; left: 0; top: 0; width: 100%;
-    max-height: none; overflow: visible; border: 0; padding: 0; margin: 0;
+  body.pd-printing-notice { background: #fff !important; margin: 0 !important; }
+  body.pd-printing-notice > *:not(.pd-print-root) { display: none !important; }
+  body.pd-printing-notice .pd-print-root {
+    display: block;
+    page: pd-notice;
+    padding: 0.7in 0.85in 0.5in;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  body.pd-printing-notice .pd-notice-actions { display: none !important; }
-  body.pd-printing-notice .pd-modal-backdrop { background: none; }
-  body.pd-printing-notice .pd-modal { box-shadow: none; border: 0; max-height: none; overflow: visible; }
+  .pd-print-root .pd-notice { font-size: 13.5px !important; line-height: 1.55 !important; }
+  .pd-print-root .pd-notice h1 { font-size: 22px !important; margin: 14px 0 2px !important; }
+  .pd-print-root .pd-notice p { margin-top: 0 !important; margin-bottom: 10px !important; }
+  .pd-print-root .pd-notice h1 + p { margin-bottom: 20px !important; padding-bottom: 14px; border-bottom: 1px solid #e8ddc3; }
+  .pd-print-root .pd-notice ul { margin: 0 0 14px !important; }
+  .pd-print-root .pd-notice li { margin: 0 0 5px !important; }
+  .pd-print-root .pd-notice table { margin: 0 0 20px !important; font-size: 13.5px !important; }
+  .pd-print-root .pd-notice a { color: inherit !important; text-decoration: none !important; }
+  .pd-print-root .pd-notice .pd-notice-sign { margin-top: 40px !important; margin-bottom: 2px !important; }
+  .pd-print-root .pd-notice .pd-notice-reply { margin-top: 28px; padding-top: 18px !important; break-inside: avoid; }
+  .pd-print-root .pd-notice .pd-notice-reply p { margin-bottom: 9px !important; }
+  .pd-print-root .pd-notice .pd-notice-reply p:last-child { margin-top: 24px !important; }
 }
