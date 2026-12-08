@@ -1327,7 +1327,7 @@
     "refresh": "Refresh",
     "payToTitle": "Where tenants send rent",
     "payToHint": "Shown to your tenants in their portal, depending on how each one pays.",
-    "etransferEmail": "Email for e-Transfers (your Interac Autodeposit email)",
+    "etransferEmail": "Email for e-Transfers",
     "chequePayableTo": "Cheques payable to",
     "savePayTo": "Save",
     "payToSaved": "Saved.",
@@ -1359,7 +1359,7 @@
     "checked": "Checked at {{time}}.",
     "nothingYet": "Nothing received yet: Gmail can take a minute or two.",
     "rentPaymentsTitle": "Rent payments",
-    "rentPaymentsIntro": "What your tenants see in their portal under \"How to pay your rent\". When a tenant taps \"I sent my e-Transfer\", you get an email and confirm it in one click on the Properties page."
+    "rentPaymentsIntro": "Shown to your tenants under \"How to pay your rent\" in their portal. Leave empty to use your account email and your name."
   },
   "payRent": {
     "title": "How to pay your rent",

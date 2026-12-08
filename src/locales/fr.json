@@ -1327,7 +1327,7 @@
     "refresh": "Actualiser",
     "payToTitle": "Où les locataires envoient le loyer",
     "payToHint": "Affiché à vos locataires dans leur portail, selon le mode de paiement de chacun.",
-    "etransferEmail": "Courriel pour les virements (votre courriel de dépôt automatique Interac)",
+    "etransferEmail": "Courriel pour les virements Interac",
     "chequePayableTo": "Chèques à l’ordre de",
     "savePayTo": "Enregistrer",
     "payToSaved": "Enregistré.",
@@ -1359,7 +1359,7 @@
     "checked": "Vérifié à {{time}}.",
     "nothingYet": "Rien reçu pour l’instant : Gmail peut prendre une minute ou deux.",
     "rentPaymentsTitle": "Paiement du loyer",
-    "rentPaymentsIntro": "Ce que vos locataires voient dans leur portail sous « Comment payer votre loyer ». Quand un locataire appuie sur « J’ai envoyé mon virement », vous recevez un courriel et confirmez en un clic dans la page Propriétés."
+    "rentPaymentsIntro": "Affiché à vos locataires sous « Comment payer votre loyer » dans leur portail. Laissez vide pour utiliser le courriel de votre compte et votre nom."
   },
   "payRent": {
     "title": "Comment payer votre loyer",
