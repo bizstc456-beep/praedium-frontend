@@ -1309,12 +1309,11 @@
     "copy": "Copier",
     "copied": "Copié",
     "addressPrivate": "Gardez cette adresse privée. Praedium ne lit que les courriels qui proviennent vraiment d’Interac et ignore tout le reste.",
-    "gmailCodeTitle": "Gmail demande de confirmer le transfert.",
+    "gmailCodeTitle": "Gmail a envoyé une confirmation pour votre adresse de transfert.",
     "gmailCode": "Code :",
-    "gmailLink": "Ou confirmez avec ce lien",
     "howTo": "Configurer le transfert (environ 3 minutes)",
     "gmail1": "Dans Gmail sur un ordinateur, ouvrez Paramètres (roue dentée) → Voir tous les paramètres → Transfert et POP/IMAP.",
-    "gmail2": "Cliquez sur « Ajouter une adresse de transfert » et collez {{address}}. Gmail envoie un code de confirmation : il apparaît sur cette page en moins d’une minute (cliquez sur Actualiser), puis entrez-le dans Gmail.",
+    "gmail2": "Cliquez sur « Ajouter une adresse de transfert » et collez {{address}}. Gmail envoie une confirmation à Praedium : cliquez sur Actualiser ci-dessous, puis sur « Confirmer le transfert dans Gmail » (ou entrez le code si Gmail en donne un).",
     "gmail3": "Choisissez « Désactiver le transfert » (pour ne pas tout transférer), puis enregistrez.",
     "gmail4": "Dans la barre de recherche, tapez from:(notify@payments.interac.ca), cliquez sur l’icône de filtre → Créer un filtre.",
     "gmail5": "Cochez « Transférer à » et choisissez {{address}}, puis Créer le filtre. C’est fait : seuls les courriels Interac sont transférés.",
@@ -1350,7 +1349,12 @@
     "reason_several_tenants": "Plusieurs locataires pourraient correspondre.",
     "reason_no_match": "Aucun locataire ne correspond à cet expéditeur.",
     "reason_unusual_amount": "Beaucoup plus élevé que le loyer de ce locataire.",
-    "reason_record_failed": "N’a pas pu être inscrit automatiquement."
+    "reason_record_failed": "N’a pas pu être inscrit automatiquement.",
+    "gmailLinkButton": "Confirmer le transfert dans Gmail",
+    "gmailLinkHint": "Ouvre la page de confirmation de Gmail. Utilisez le navigateur où vous êtes connecté à ce compte Gmail.",
+    "checking": "Vérification…",
+    "checked": "Vérifié à {{time}}.",
+    "nothingYet": "Rien reçu pour l’instant : Gmail peut prendre une minute ou deux."
   },
   "payRent": {
     "title": "Comment payer votre loyer",

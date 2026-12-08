@@ -15,6 +15,8 @@ export default function EtransferSettings() {
   const [copied, setCopied] = useState(false);
   const [payTo, setPayTo] = useState({ etransfer_email: '', cheque_payable_to: '' });
   const [saved, setSaved] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [checkNote, setCheckNote] = useState('');
 
   const call = async (body) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -39,6 +41,14 @@ export default function EtransferSettings() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const refresh = async () => {
+    setChecking(true);
+    setCheckNote('');
+    await load();
+    setChecking(false);
+    setCheckNote(t('etransfer.checked', { time: new Date().toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }) }));
+  };
 
   useEffect(() => {
     if (window.location.hash === '#etransfer') {
@@ -93,10 +103,15 @@ export default function EtransferSettings() {
           <p className="pd-ai-hint">{t('etransfer.addressPrivate')}</p>
 
           {data.gmail_forward && (
-            <div className="pd-ai-note">
-              <strong>{t('etransfer.gmailCodeTitle')}</strong>{' '}
-              {data.gmail_forward.code && <>{t('etransfer.gmailCode')} <code className="pd-etr-code">{data.gmail_forward.code}</code>{' '}</>}
-              {data.gmail_forward.link && <a href={data.gmail_forward.link} target="_blank" rel="noreferrer">{t('etransfer.gmailLink')}</a>}
+            <div className="pd-ai-note pd-etr-gmail">
+              <strong>{t('etransfer.gmailCodeTitle')}</strong>
+              {data.gmail_forward.code && <span>{t('etransfer.gmailCode')} <code className="pd-etr-code">{data.gmail_forward.code}</code></span>}
+              {data.gmail_forward.link && (
+                <span>
+                  <a className="pd-btn pd-btn-primary" href={data.gmail_forward.link} target="_blank" rel="noreferrer">{t('etransfer.gmailLinkButton')}</a>
+                  <small>{t('etransfer.gmailLinkHint')}</small>
+                </span>
+              )}
             </div>
           )}
 
@@ -108,7 +123,14 @@ export default function EtransferSettings() {
           <ol className="pd-etr-steps">
             {steps.map((k) => <li key={k}>{t(`etransfer.${k}`, { address: data.inbound_address })}</li>)}
           </ol>
-          <button type="button" className="pd-link-btn" onClick={load}>{t('etransfer.refresh')}</button>
+          <div className="pd-etr-refresh">
+            <button type="button" className="pd-btn pd-btn-secondary" onClick={refresh} disabled={checking}>
+              {checking ? t('etransfer.checking') : t('etransfer.refresh')}
+            </button>
+            {checkNote && !checking && (
+              <span>{data.gmail_forward || data.last_interac_email_at ? checkNote : `${checkNote} ${t('etransfer.nothingYet')}`}</span>
+            )}
+          </div>
 
           <p className="pd-ai-subhead">{t('etransfer.payToTitle')}</p>
           <p className="pd-ai-hint" style={{ marginTop: 0 }}>{t('etransfer.payToHint')}</p>

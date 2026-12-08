@@ -1309,12 +1309,11 @@
     "copy": "Copy",
     "copied": "Copied",
     "addressPrivate": "Keep this address private. Praedium only reads emails that really come from Interac and ignores everything else.",
-    "gmailCodeTitle": "Gmail asked to confirm forwarding.",
+    "gmailCodeTitle": "Gmail sent a confirmation for your forwarding address.",
     "gmailCode": "Code:",
-    "gmailLink": "Or confirm with this link",
     "howTo": "Set up forwarding (about 3 minutes)",
     "gmail1": "In Gmail on a computer, open Settings (gear icon) → See all settings → Forwarding and POP/IMAP.",
-    "gmail2": "Click \"Add a forwarding address\" and paste {{address}}. Gmail sends a confirmation code: it shows up on this page within a minute (click Refresh), then enter it in Gmail.",
+    "gmail2": "Click \"Add a forwarding address\" and paste {{address}}. Gmail sends a confirmation to Praedium: click Refresh below, then click \"Confirm forwarding in Gmail\" (or type the code if Gmail gives one).",
     "gmail3": "Choose \"Disable forwarding\" (you don’t want to forward everything), then save.",
     "gmail4": "In the search bar, type from:(notify@payments.interac.ca), click the filter icon → Create filter.",
     "gmail5": "Tick \"Forward it to\" and pick {{address}}, then Create filter. Done: only Interac emails are forwarded.",
@@ -1350,7 +1349,12 @@
     "reason_several_tenants": "Several tenants could match.",
     "reason_no_match": "No tenant matches this sender.",
     "reason_unusual_amount": "Much larger than this tenant’s rent.",
-    "reason_record_failed": "Couldn’t be recorded automatically."
+    "reason_record_failed": "Couldn’t be recorded automatically.",
+    "gmailLinkButton": "Confirm forwarding in Gmail",
+    "gmailLinkHint": "Opens Gmail’s confirmation page. Use the browser where you’re signed in to that Gmail account.",
+    "checking": "Checking…",
+    "checked": "Checked at {{time}}.",
+    "nothingYet": "Nothing received yet: Gmail can take a minute or two."
   },
   "payRent": {
     "title": "How to pay your rent",
