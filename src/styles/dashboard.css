@@ -4000,3 +4000,87 @@
 @media (max-width: 720px) {
   .pd-set-row { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* ---- date picker: shared extras (every date field uses it) ---- */
+.pd-datepicker-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.pd-datepicker-popover.align-right {
+  left: auto;
+  right: 0;
+}
+.pd-datepicker-day:disabled,
+.pd-datepicker-month-cell:disabled {
+  color: var(--pd-ink2);
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: none;
+}
+.pd-datepicker-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pd-datepicker-month-cell {
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 0;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--pd-ink);
+  cursor: pointer;
+}
+.pd-datepicker-month-cell:not(:disabled):hover {
+  background: var(--pd-bg);
+}
+.pd-datepicker-month-cell.today {
+  border: 1px solid var(--pd-line);
+  font-weight: 700;
+}
+.pd-datepicker-month-cell.selected {
+  background: var(--pd-gradient);
+  color: #1c1710;
+  font-weight: 700;
+}
+.pd-datepicker-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pd-line);
+}
+.pd-datepicker-link {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pd-accent);
+  cursor: pointer;
+}
+.pd-datepicker-link:hover:not(:disabled) {
+  color: var(--pd-ink);
+  text-decoration: underline;
+}
+.pd-datepicker-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pd-datepicker-required {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 420px) {
+  .pd-datepicker-popover { width: min(266px, calc(100vw - 32px)); }
+}

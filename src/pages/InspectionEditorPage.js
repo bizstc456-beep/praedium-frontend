@@ -6,6 +6,7 @@ import SignaturePad from '../components/SignaturePad';
 import { api, download, longDate, propertyLabel, isFr } from '../utils/backend';
 import { prepareFileForAi } from '../utils/aiUpload';
 import { newItem, newRoom } from '../utils/inspectionTemplate';
+import DatePicker from '../components/DatePicker';
 import '../styles/dashboard.css';
 import '../styles/features.css';
 
@@ -263,7 +264,7 @@ export default function InspectionEditorPage() {
         <div className="pd-form-row">
           <div className="pd-field">
             <label htmlFor="ins-date">{t('inspections.date')}</label>
-            <input id="ins-date" type="date" className="pd-input" value={insp.inspection_date || ''} onChange={setField('inspection_date')} disabled={locked} />
+            <DatePicker id="ins-date" value={insp.inspection_date || ''} onChange={(d) => change({ ...insp, inspection_date: d })} disabled={locked} clearable={false} />
           </div>
           <div className="pd-field">
             <label htmlFor="ins-unit">{t('inspections.unit')}</label>

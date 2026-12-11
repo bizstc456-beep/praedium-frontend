@@ -5,6 +5,7 @@ import AppShell from '../components/AppShell';
 import { api, money, longDate, toCents, loadPropertiesAndTenants, propertyLabel, isFr } from '../utils/backend';
 import { prepareFileForAi } from '../utils/aiUpload';
 import { buildListingKit, INCLUDED_KEYS, includedLabel, publicListingUrl } from '../utils/listingKit';
+import DatePicker from '../components/DatePicker';
 import '../styles/dashboard.css';
 import '../styles/features.css';
 
@@ -352,7 +353,7 @@ function ListingEditor({ listing: initial, property, onClose, onChanged }) {
         </div>
         <div className="pd-field">
           <label htmlFor="lst-available">{t('listings.f_available')}</label>
-          <input id="lst-available" type="date" className="pd-input" value={form.available_date} onChange={set('available_date')} />
+          <DatePicker id="lst-available" value={form.available_date} onChange={(d) => setForm({ ...form, available_date: d })} />
         </div>
       </div>
       <div className="pd-form-row">

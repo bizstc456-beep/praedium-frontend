@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { download, isFr } from '../utils/backend';
+import DatePicker from './DatePicker';
 import '../styles/dashboard.css';
 import '../styles/features.css';
 
@@ -46,11 +47,11 @@ export default function AccountingExport() {
       <div className="pd-form-row">
         <div className="pd-field">
           <label htmlFor="acct-from">{t('accounting.from')}</label>
-          <input id="acct-from" type="date" className="pd-input" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DatePicker id="acct-from" value={from} max={to || undefined} onChange={setFrom} required />
         </div>
         <div className="pd-field">
           <label htmlFor="acct-to">{t('accounting.to')}</label>
-          <input id="acct-to" type="date" className="pd-input" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DatePicker id="acct-to" value={to} min={from || undefined} onChange={setTo} required />
         </div>
         <div className="pd-field">
           <label htmlFor="acct-date">{t('accounting.dateFormat')}</label>

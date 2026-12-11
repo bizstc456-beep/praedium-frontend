@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import PublicFrame from '../components/PublicFrame';
 import StatementView from '../components/StatementView';
 import { api, download, money, todayStr, isFr } from '../utils/backend';
+import DatePicker from '../components/DatePicker';
 
 // Read-only page an owner opens from their private link.
 export default function OwnerPortalPage() {
@@ -50,7 +51,7 @@ export default function OwnerPortalPage() {
             <p>{data.manager ? t('ownerPortal.managedBy', { name: data.manager }) : ''}</p>
           </div>
           <div className="pd-form-actions">
-            <input type="month" className="pd-input pd-month" value={month} onChange={(e) => setMonth(e.target.value || month)} aria-label={t('ownerPortal.month')} />
+            <DatePicker mode="month" className="pd-month" value={month} onChange={(m) => setMonth(m || month)} ariaLabel={t('ownerPortal.month')} clearable={false} />
             <button type="button" className="pd-btn pd-btn-secondary" onClick={() => download(`/api/public/owner/${encodeURIComponent(token)}/pdf?month=${month}&lang=${lang}`, { auth: 'none', fallbackName: 'statement.pdf' }).catch((e) => setError(e.message))}>{t('ownerPortal.pdf')}</button>
           </div>
         </div>

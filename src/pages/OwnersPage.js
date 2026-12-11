@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import AppShell from '../components/AppShell';
 import StatementView from '../components/StatementView';
 import { api, download, money, longDate, toCents, todayStr, isFr } from '../utils/backend';
+import DatePicker from '../components/DatePicker';
 import '../styles/dashboard.css';
 import '../styles/features.css';
 
@@ -133,7 +134,7 @@ function OwnerStatement({ owner, onBack, onChanged }) {
           <h1>{owner.name}</h1>
           <p>{[owner.company, owner.email].filter(Boolean).join(' · ')}</p>
         </div>
-        <input type="month" className="pd-input pd-month" value={month} onChange={(e) => setMonth(e.target.value || thisMonth())} aria-label={t('owners.month')} />
+        <DatePicker mode="month" className="pd-month" value={month} onChange={(m) => setMonth(m || thisMonth())} ariaLabel={t('owners.month')} clearable={false} />
       </div>
       {error && <div className="pd-alert">{error}</div>}
       {msg && <div className="pd-alert pd-alert-success">{msg}</div>}
@@ -157,7 +158,7 @@ function OwnerStatement({ owner, onBack, onChanged }) {
       <div className="pd-card" style={{ marginTop: 18 }}>
         <h2 className="pd-section-title">{t('owners.payoutsTitle')}</h2>
         <form className="pd-form-row pd-payout-form" onSubmit={addPayout}>
-          <div className="pd-field"><label htmlFor="po-date">{t('owners.date')}</label><input id="po-date" type="date" className="pd-input" value={payout.payout_date} onChange={(e) => setPayout({ ...payout, payout_date: e.target.value })} required /></div>
+          <div className="pd-field"><label htmlFor="po-date">{t('owners.date')}</label><DatePicker id="po-date" value={payout.payout_date} onChange={(d) => setPayout({ ...payout, payout_date: d })} required /></div>
           <div className="pd-field"><label htmlFor="po-amt">{t('owners.amount')}</label><input id="po-amt" className="pd-input" inputMode="decimal" value={payout.amount} onChange={(e) => setPayout({ ...payout, amount: e.target.value })} required /></div>
           <div className="pd-field"><label htmlFor="po-method">{t('owners.method')}</label><input id="po-method" className="pd-input" value={payout.method} onChange={(e) => setPayout({ ...payout, method: e.target.value })} placeholder={t('owners.methodPlaceholder')} /></div>
           <div className="pd-field"><label htmlFor="po-note">{t('owners.note')}</label><input id="po-note" className="pd-input" value={payout.note} onChange={(e) => setPayout({ ...payout, note: e.target.value })} /></div>

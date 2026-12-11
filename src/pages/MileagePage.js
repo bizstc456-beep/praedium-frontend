@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppShell from '../components/AppShell';
 import { api, download, longDate, todayStr, loadPropertiesAndTenants, propertyLabel, isFr } from '../utils/backend';
+import DatePicker from '../components/DatePicker';
 import '../styles/dashboard.css';
 import '../styles/features.css';
 
@@ -133,7 +134,7 @@ export default function MileagePage() {
       <form className="pd-card pd-mi-form" onSubmit={submit}>
         <h2 className="pd-section-title">{editingId ? t('mileage.editTrip') : t('mileage.addTrip')}</h2>
         <div className="pd-form-row">
-          <div className="pd-field"><label htmlFor="mi-date">{t('mileage.date')}</label><input id="mi-date" type="date" className="pd-input" value={form.trip_date} onChange={set('trip_date')} required /></div>
+          <div className="pd-field"><label htmlFor="mi-date">{t('mileage.date')}</label><DatePicker id="mi-date" value={form.trip_date} onChange={(d) => setForm({ ...form, trip_date: d })} required /></div>
           <div className="pd-field">
             <label htmlFor="mi-prop">{t('mileage.property')}</label>
             <select id="mi-prop" className="pd-select" value={form.property_id} onChange={set('property_id')}>

@@ -841,12 +841,10 @@ export default function PropertiesPage() {
                                 </div>
                                 <div className="pd-field">
                                   <label htmlFor="payment-date">{t('properties.fieldDate')}</label>
-                                  <input
+                                  <DatePicker
                                     id="payment-date"
-                                    className="pd-input"
-                                    type="date"
                                     value={paymentForm.payment_date}
-                                    onChange={(e) => setPaymentForm({ ...paymentForm, payment_date: e.target.value })}
+                                    onChange={(d) => setPaymentForm({ ...paymentForm, payment_date: d })}
                                   />
                                 </div>
                                 <div className="pd-field">

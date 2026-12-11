@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabaseTenant as supabase } from '../utils/supabaseClient';
 import { apiRequest } from '../utils/api';
+import DatePicker from './DatePicker';
 
 const STATUS_TONE = { pending: 'neutral', confirmed: 'good', rejected: 'warn' };
 
@@ -114,8 +115,8 @@ export default function TenantPayRent({ info, rentAmount }) {
             </div>
             <div className="pd-field">
               <label htmlFor="declare-date">{t('payRent.dateSent')}</label>
-              <input id="declare-date" className="pd-input" type="date" max={today}
-                value={form.sent_date} onChange={(e) => setForm({ ...form, sent_date: e.target.value })} />
+              <DatePicker id="declare-date" max={today} required
+                value={form.sent_date} onChange={(d) => setForm({ ...form, sent_date: d })} />
             </div>
           </div>
           <div className="pd-field">

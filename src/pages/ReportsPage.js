@@ -5,6 +5,7 @@ import AppShell from '../components/AppShell';
 import AccountingExport from '../components/AccountingExport';
 import { apiRequest } from '../utils/api';
 import { prepareFileForAi, AI_TIMEOUT_MS, AI_ACCEPT } from '../utils/aiUpload';
+import DatePicker from '../components/DatePicker';
 
 const EXPENSE_CATEGORIES = [
   'repairs',
@@ -529,9 +530,9 @@ export default function ReportsPage() {
           </div>
           {preset === 'custom' && (
             <div className="pd-range-custom">
-              <input aria-label={t('reports.customStartLabel')} className="pd-input" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+              <DatePicker ariaLabel={t('reports.customStartLabel')} value={start} max={end || undefined} onChange={setStart} />
               <span>{t('reports.to')}</span>
-              <input aria-label={t('reports.customEndLabel')} className="pd-input" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+              <DatePicker ariaLabel={t('reports.customEndLabel')} value={end} min={start || undefined} onChange={setEnd} />
               <button className="pd-btn pd-btn-primary" onClick={applyCustomRange}>{t('reports.apply')}</button>
             </div>
           )}
@@ -622,7 +623,7 @@ export default function ReportsPage() {
             <option key={c} value={c}>{categoryLabel(c, t)}</option>
           ))}
         </select>
-        <input aria-label={t('reports.filterByDateLabel')} type="date" className="pd-input" style={{ maxWidth: 170 }} value={filterDate} onChange={(e) => setFilterDate(e.target.value)} />
+        <DatePicker ariaLabel={t('reports.filterByDateLabel')} style={{ width: 190, maxWidth: '100%' }} value={filterDate} onChange={setFilterDate} placeholder={t('reports.filterByDateLabel')} />
         {(filterProperty || filterCategory || filterDate) && (
           <button type="button" className="pd-btn pd-btn-secondary" onClick={() => { setFilterProperty(''); setFilterCategory(''); setFilterDate(''); }}>{t('reports.clearFilters')}</button>
         )}
@@ -695,12 +696,10 @@ export default function ReportsPage() {
               </div>
               <div className="pd-field">
                 <label htmlFor="expense-date">{t('reports.fieldDate')}</label>
-                <input
+                <DatePicker
                   id="expense-date"
-                  className="pd-input"
-                  type="date"
                   value={expenseForm.expense_date}
-                  onChange={(e) => setExpenseForm({ ...expenseForm, expense_date: e.target.value })}
+                  onChange={(d) => setExpenseForm({ ...expenseForm, expense_date: d })}
                 />
               </div>
             </div>

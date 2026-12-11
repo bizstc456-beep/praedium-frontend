@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AppShell from '../components/AppShell';
 import { api, longDate, todayStr, loadPropertiesAndTenants, propertyLabel, isFr } from '../utils/backend';
 import { defaultRooms } from '../utils/inspectionTemplate';
+import DatePicker from '../components/DatePicker';
 import '../styles/dashboard.css';
 import '../styles/features.css';
 
@@ -116,7 +117,7 @@ export default function InspectionsPage() {
             </div>
             <div className="pd-field">
               <label htmlFor="in-date">{t('inspections.date')}</label>
-              <input id="in-date" type="date" className="pd-input" value={form.inspection_date} onChange={setF('inspection_date')} />
+              <DatePicker id="in-date" value={form.inspection_date} onChange={(d) => setF('inspection_date')({ target: { value: d } })} required />
             </div>
           </div>
           {form.type === 'move_out' && moveIns.length > 0 ? (

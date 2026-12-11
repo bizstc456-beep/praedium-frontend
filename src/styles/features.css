@@ -323,3 +323,7 @@ label.pd-btn { cursor: pointer; }
 .pd-shell:not(.pd-public) > .pd-main { padding-bottom: 96px; }
 .pd-nowrap { white-space: nowrap; }
 .pd-page-header-row .pd-btn { white-space: nowrap; }
+
+/* Date pickers that sit in a row instead of a form column. */
+.pd-range-custom .pd-datepicker { min-width: 165px; }
+.pd-datepicker.pd-month { width: auto; min-width: 190px; }

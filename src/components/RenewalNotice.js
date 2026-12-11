@@ -5,6 +5,7 @@ import { supabase } from '../utils/supabaseClient';
 import { apiRequest } from '../utils/api';
 import { computeTalIncrease, talRateFor } from '../utils/talRentIncrease';
 import { downloadFile } from '../utils/downloadFile';
+import DatePicker from './DatePicker';
 
 // Calendar math on "YYYY-MM-DD" strings (no time zone shift).
 function addDays(value, n) {
@@ -310,14 +311,14 @@ export default function RenewalNotice({ renewal, onClose, onSaved }) {
               </div>
               <div className="pd-field">
                 <label htmlFor="rn-effective">{t('renewalNotice.effectiveDate')}</label>
-                <input id="rn-effective" className="pd-input" type="date" value={form.effectiveDate} onChange={setF('effectiveDate')} />
+                <DatePicker id="rn-effective" value={form.effectiveDate} onChange={(d) => setForm({ ...form, effectiveDate: d })} />
               </div>
             </div>
             <div className="pd-form-row">
               {fixedTerm && (
                 <div className="pd-field">
                   <label htmlFor="rn-end">{t('renewalNotice.newEndDate')}</label>
-                  <input id="rn-end" className="pd-input" type="date" value={form.newEndDate} onChange={setF('newEndDate')} />
+                  <DatePicker id="rn-end" value={form.newEndDate} onChange={(d) => setForm({ ...form, newEndDate: d })} />
                 </div>
               )}
               <div className="pd-field">

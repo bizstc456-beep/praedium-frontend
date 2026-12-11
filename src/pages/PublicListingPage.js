@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import PublicFrame from '../components/PublicFrame';
 import { api, money, longDate, isFr } from '../utils/backend';
 import { includedLabel } from '../utils/listingKit';
+import DatePicker from '../components/DatePicker';
 
 const EMPTY = {
   full_name: '', email: '', phone: '', current_address: '', move_in_date: '', occupants: '',
@@ -147,7 +148,7 @@ export default function PublicListingPage() {
                   <div className="pd-field"><label htmlFor="ap-phone">{t('publicListing.f_phone')} *</label><input id="ap-phone" type="tel" className="pd-input" value={form.phone} onChange={set('phone')} autoComplete="tel" required /></div>
                 </div>
                 <div className="pd-form-row pd-form-row-tight">
-                  <div className="pd-field"><label htmlFor="ap-movein">{t('publicListing.f_move_in')}</label><input id="ap-movein" type="date" className="pd-input" value={form.move_in_date} onChange={set('move_in_date')} /></div>
+                  <div className="pd-field"><label htmlFor="ap-movein">{t('publicListing.f_move_in')}</label><DatePicker id="ap-movein" value={form.move_in_date} onChange={(d) => setForm({ ...form, move_in_date: d })} /></div>
                   <div className="pd-field"><label htmlFor="ap-occ">{t('publicListing.f_occupants')}</label><input id="ap-occ" className="pd-input" inputMode="numeric" value={form.occupants} onChange={set('occupants')} /></div>
                 </div>
                 <div className="pd-field"><label htmlFor="ap-addr">{t('publicListing.f_current_address')}</label><input id="ap-addr" className="pd-input" value={form.current_address} onChange={set('current_address')} autoComplete="street-address" /></div>
