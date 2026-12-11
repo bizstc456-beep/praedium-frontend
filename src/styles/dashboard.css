@@ -1927,7 +1927,14 @@
    right-toggle split. */
 .pd-auth-top-row-center {
   justify-content: center;
-  gap: 16px;
+}
+
+/* On the confirmation screen the logo sits alone in the middle and the
+   language switch moves to the card's top-right corner. */
+.pd-auth-top-row-center .pd-lang-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
 }
 
 .pd-auth-top-row .pd-auth-brand {
