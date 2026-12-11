@@ -30,6 +30,7 @@ import CookieConsentBanner from './components/CookieConsentBanner';
 import { ADMIN_EMAILS } from './utils/adminEmails';
 import { apiRequest } from './utils/api';
 import { supabase, supabaseTenant } from './utils/supabaseClient';
+import { trackPageView } from './utils/tracking';
 
 // Newer pages load on demand, so the first screen stays fast.
 const ListingsPage = lazy(() => import('./pages/ListingsPage'));
@@ -46,11 +47,7 @@ const JoinTeamPage = lazy(() => import('./pages/JoinTeamPage'));
 function AnalyticsTracker() {
   const location = useLocation();
   useEffect(() => {
-    if (typeof window.gtag === 'function') {
-      window.gtag('config', 'G-HGG1R5FCH9', {
-        page_path: location.pathname + location.search,
-      });
-    }
+    trackPageView(location.pathname + location.search);
   }, [location]);
   return null;
 }

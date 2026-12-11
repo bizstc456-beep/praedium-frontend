@@ -5,8 +5,15 @@ import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../components/LanguageToggle';
 import PasswordInput from '../components/PasswordInput';
 import { apiRequest } from '../utils/api';
+import { getAttribution } from '../utils/attribution';
+import { trackSignup } from '../utils/tracking';
 import '../styles/dashboard.css';
 import BrandMark from '../components/BrandMark';
+
+// Keep in sync with HEARD_ABOUT_OPTIONS in the backend (server.js).
+const HEARD_ABOUT_OPTIONS = ['google', 'facebook', 'instagram', 'linkedin', 'video', 'word_of_mouth', 'professional', 'podcast_event', 'ai_assistant', 'ad', 'other'];
+// Answers where knowing "which one" helps (which accountant, which podcast...).
+const HEARD_ABOUT_WITH_DETAIL = ['word_of_mouth', 'professional', 'podcast_event', 'facebook', 'other'];
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -25,6 +32,9 @@ export default function RegisterPage() {
   const [referralCode, setReferralCode] = useState(
     () => new URLSearchParams(window.location.search).get('ref') || ''
   );
+  // "How did you hear about Praedium?" -- tells us which marketing works.
+  const [heardAbout, setHeardAbout] = useState('');
+  const [heardAboutDetail, setHeardAboutDetail] = useState('');
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
@@ -65,15 +75,16 @@ export default function RegisterPage() {
           name,
           phone,
           ...(referredByCode ? { referred_by_code: referredByCode } : {}),
+          heard_about: heardAbout,
+          ...(heardAboutDetail.trim() ? { heard_about_detail: heardAboutDetail.trim() } : {}),
+          ...(getAttribution() ? { attribution: getAttribution() } : {}),
         }),
       });
 
       // GA4 conversion: the account now exists in the backend regardless of
       // which branch runs next (immediate sign-in vs. email confirmation),
       // so this is the one point common to both paths.
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'sign_up', { method: 'email' });
-      }
+      trackSignup();
 
       // Backend creates the account but doesn't hand back a session --
       // sign in immediately so the new landlord lands straight in the app.
@@ -197,6 +208,35 @@ export default function RegisterPage() {
               required
             />
           </div>
+          <div className="pd-field">
+            <label htmlFor="register-heard-about">{t('register.heardAboutLabel')}</label>
+            <select
+              id="register-heard-about"
+              className="pd-select"
+              value={heardAbout}
+              onChange={(e) => setHeardAbout(e.target.value)}
+              required
+            >
+              <option value="" disabled>{t('register.heardAboutPlaceholder')}</option>
+              {HEARD_ABOUT_OPTIONS.map((key) => (
+                <option key={key} value={key}>{t(`register.heardAbout_${key}`)}</option>
+              ))}
+            </select>
+          </div>
+          {HEARD_ABOUT_WITH_DETAIL.includes(heardAbout) && (
+            <div className="pd-field">
+              <label htmlFor="register-heard-about-detail">{t(`register.heardAboutDetail_${heardAbout}`)}</label>
+              <input
+                id="register-heard-about-detail"
+                className="pd-input"
+                type="text"
+                value={heardAboutDetail}
+                onChange={(e) => setHeardAboutDetail(e.target.value)}
+                placeholder={t('register.heardAboutDetailPlaceholder')}
+                maxLength={200}
+              />
+            </div>
+          )}
           <div className="pd-field">
             <label htmlFor="register-referral-code">{t('register.referralCodeLabel')}</label>
             <input

@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../utils/supabaseClient';
 import AppShell from '../components/AppShell';
 import { apiRequest } from '../utils/api';
+import { trackTrialStart } from '../utils/tracking';
 
 const TIERS = [
   { key: 'starter', price: 39 },
@@ -37,9 +38,7 @@ export default function PaymentPage() {
   // after so a page refresh doesn't fire it a second time.
   useEffect(() => {
     if (searchParams.get('checkout') === 'success') {
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'trial_started');
-      }
+      trackTrialStart();
       const url = new URL(window.location.href);
       url.searchParams.delete('checkout');
       window.history.replaceState({}, '', url.pathname + url.search);

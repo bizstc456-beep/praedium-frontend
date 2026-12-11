@@ -83,7 +83,26 @@
     "needHelp": "Need help?",
     "contactSupport": "Contact support",
     "checkYourEmailTitle": "Check your email",
-    "checkEmailToConfirm": "Account created! Check your inbox for a confirmation email, then sign in."
+    "checkEmailToConfirm": "Account created! Check your inbox for a confirmation email, then sign in.",
+    "heardAboutLabel": "How did you hear about Praedium?",
+    "heardAboutPlaceholder": "Choose one",
+    "heardAbout_google": "Google search",
+    "heardAbout_facebook": "Facebook (page or group)",
+    "heardAbout_instagram": "Instagram",
+    "heardAbout_linkedin": "LinkedIn",
+    "heardAbout_video": "YouTube or TikTok",
+    "heardAbout_word_of_mouth": "A friend or another landlord",
+    "heardAbout_professional": "My accountant, broker or another professional",
+    "heardAbout_podcast_event": "A podcast, event or investor club",
+    "heardAbout_ai_assistant": "ChatGPT or another AI assistant",
+    "heardAbout_ad": "An ad",
+    "heardAbout_other": "Other",
+    "heardAboutDetail_word_of_mouth": "Who told you about us? (optional)",
+    "heardAboutDetail_professional": "Which professional or firm? (optional)",
+    "heardAboutDetail_podcast_event": "Which podcast, event or club? (optional)",
+    "heardAboutDetail_facebook": "Which page or group? (optional)",
+    "heardAboutDetail_other": "Tell us where (optional)",
+    "heardAboutDetailPlaceholder": ""
   },
   "subscribe": {
     "title": "Choose your plan to continue",
@@ -795,7 +814,13 @@
     "maintenanceOpenLabel": "Maintenance requests open",
     "maintenanceOpenValue": "{{count}} platform-wide",
     "propertiesAddedLabel": "Properties added",
-    "propertiesAddedValue": "{{count}} this week"
+    "propertiesAddedValue": "{{count}} this week",
+    "columnSource": "Source",
+    "sourcesTitle": "Where signups come from",
+    "sourcesEmpty": "No answers yet. New signups will show up here.",
+    "sourcesPaying": "{{count}} paying",
+    "campaignsTitle": "Top campaigns (UTM links)",
+    "source_unknown": "Not answered"
   },
   "dashboard": {
     "pleaseLogInAgain": "Please log in again.",

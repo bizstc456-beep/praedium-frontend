@@ -72,6 +72,7 @@ export default function AdminDashboardPage() {
   const [users, setUsers] = useState([]);
   const [signupsByWeek, setSignupsByWeek] = useState([]);
   const [needsAttention, setNeedsAttention] = useState([]);
+  const [acquisition, setAcquisition] = useState(null);
   const [loading, setLoading] = useState(true);
   const [accessDenied, setAccessDenied] = useState(false);
 
@@ -115,6 +116,7 @@ export default function AdminDashboardPage() {
       setUsers(data.users || []);
       setSignupsByWeek(data.signupsByWeek || []);
       setNeedsAttention(data.needsAttention || []);
+      setAcquisition(data.acquisition || null);
     } catch (error) {
       console.error('Error loading admin data:', error);
     } finally {
@@ -236,6 +238,7 @@ export default function AdminDashboardPage() {
                   <th>{t('adminDashboard.columnEmail')}</th>
                   <th>{t('adminDashboard.columnCreated')}</th>
                   <th>{t('adminDashboard.columnStatus')}</th>
+                  <th>{t('adminDashboard.columnSource')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -247,6 +250,11 @@ export default function AdminDashboardPage() {
                       <span className={`pd-badge ${user.confirmed_at ? 'good' : 'warn'}`}>
                         {user.confirmed_at ? t('adminDashboard.userActive') : t('adminDashboard.userPending')}
                       </span>
+                    </td>
+                    <td>
+                      {user.source && user.source.heard_about ? t(`register.heardAbout_${user.source.heard_about}`) : '—'}
+                      {user.source && user.source.heard_about_detail ? <span style={{ color: 'var(--pd-ink2)' }}> · {user.source.heard_about_detail}</span> : null}
+                      {user.source && user.source.campaign ? <div style={{ fontSize: 12, color: 'var(--pd-ink2)' }}>{user.source.campaign}</div> : null}
                     </td>
                   </tr>
                 ))}
@@ -283,6 +291,37 @@ export default function AdminDashboardPage() {
               </svg>
             )}
           </div>
+
+          {acquisition && (
+            <div className="pd-rail-card pd-anim-in" style={{ animationDelay: '35ms' }}>
+              <div className="pd-rail-card-title">{t('adminDashboard.sourcesTitle')}</div>
+              {acquisition.bySource.length === 0 ? (
+                <p className="pd-rail-empty">{t('adminDashboard.sourcesEmpty')}</p>
+              ) : (
+                <div className="pd-rail-mini-list">
+                  {acquisition.bySource.map((row) => (
+                    <div className="pd-activity-stat-row" key={row.source}>
+                      <span>{row.source === 'unknown' ? t('adminDashboard.source_unknown') : t(`register.heardAbout_${row.source}`)}</span>
+                      <span>{row.signups} · {t('adminDashboard.sourcesPaying', { count: row.paying })}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {acquisition.byCampaign.length > 0 && (
+                <>
+                  <div className="pd-rail-card-title" style={{ marginTop: 14 }}>{t('adminDashboard.campaignsTitle')}</div>
+                  <div className="pd-rail-mini-list">
+                    {acquisition.byCampaign.map((row) => (
+                      <div className="pd-activity-stat-row" key={row.campaign}>
+                        <span>{row.campaign}</span>
+                        <span>{row.signups} · {t('adminDashboard.sourcesPaying', { count: row.paying })}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="pd-rail-card pd-anim-in" style={{ animationDelay: '70ms' }}>
             <div className="pd-rail-card-title">{t('adminDashboard.needsAttentionTitle')}</div>

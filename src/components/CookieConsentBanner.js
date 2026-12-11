@@ -1,29 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { loadTracking } from '../utils/tracking';
 import '../styles/cookieConsent.css';
 
-// Must match the Measurement ID used in App.js's AnalyticsTracker and in
-// public/index.html's gtag stub.
-const GA_MEASUREMENT_ID = 'G-HGG1R5FCH9';
 const CONSENT_KEY = 'pd-cookie-consent';
-
-// Actually turns GA4 on: loads the real gtag.js script and sends the first
-// config/pageview. Before this runs, window.gtag() is just a local stub
-// (see public/index.html) that queues into dataLayer without ever talking
-// to Google or setting a cookie -- so declining really does nothing.
-function loadGoogleAnalytics() {
-  if (window.__pdGaLoaded) return;
-  window.__pdGaLoaded = true;
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-  document.head.appendChild(script);
-  if (typeof window.gtag === 'function') {
-    window.gtag('js', new Date());
-    window.gtag('config', GA_MEASUREMENT_ID);
-  }
-}
 
 export default function CookieConsentBanner() {
   const { t } = useTranslation();
@@ -38,7 +19,7 @@ export default function CookieConsentBanner() {
       // visit rather than silently tracking or silently never tracking.
     }
     if (stored === 'accepted') {
-      loadGoogleAnalytics();
+      loadTracking();
     } else if (stored !== 'declined') {
       setVisible(true);
     }
@@ -51,7 +32,7 @@ export default function CookieConsentBanner() {
       /* best-effort */
     }
     setVisible(false);
-    if (choice === 'accepted') loadGoogleAnalytics();
+    if (choice === 'accepted') loadTracking();
   };
 
   if (!visible) return null;

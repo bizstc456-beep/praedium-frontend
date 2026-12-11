@@ -83,7 +83,26 @@
     "needHelp": "Besoin d'aide?",
     "contactSupport": "Contactez le soutien",
     "checkYourEmailTitle": "Vérifiez votre courriel",
-    "checkEmailToConfirm": "Compte créé! Vérifiez votre boîte courriel pour le lien de confirmation, puis connectez-vous."
+    "checkEmailToConfirm": "Compte créé! Vérifiez votre boîte courriel pour le lien de confirmation, puis connectez-vous.",
+    "heardAboutLabel": "Comment avez-vous entendu parler de Praedium?",
+    "heardAboutPlaceholder": "Choisissez une réponse",
+    "heardAbout_google": "Recherche Google",
+    "heardAbout_facebook": "Facebook (page ou groupe)",
+    "heardAbout_instagram": "Instagram",
+    "heardAbout_linkedin": "LinkedIn",
+    "heardAbout_video": "YouTube ou TikTok",
+    "heardAbout_word_of_mouth": "Un ami ou un autre propriétaire",
+    "heardAbout_professional": "Mon comptable, courtier ou un autre professionnel",
+    "heardAbout_podcast_event": "Un balado, un événement ou un club d’investisseurs",
+    "heardAbout_ai_assistant": "ChatGPT ou un autre assistant IA",
+    "heardAbout_ad": "Une publicité",
+    "heardAbout_other": "Autre",
+    "heardAboutDetail_word_of_mouth": "Qui vous a parlé de nous? (facultatif)",
+    "heardAboutDetail_professional": "Quel professionnel ou quel cabinet? (facultatif)",
+    "heardAboutDetail_podcast_event": "Quel balado, événement ou club? (facultatif)",
+    "heardAboutDetail_facebook": "Quelle page ou quel groupe? (facultatif)",
+    "heardAboutDetail_other": "Dites-nous où (facultatif)",
+    "heardAboutDetailPlaceholder": ""
   },
   "subscribe": {
     "title": "Choisissez votre forfait pour continuer",
@@ -795,7 +814,13 @@
     "maintenanceOpenLabel": "Demandes d'entretien ouvertes",
     "maintenanceOpenValue": "{{count}} sur toute la plateforme",
     "propertiesAddedLabel": "Propriétés ajoutées",
-    "propertiesAddedValue": "{{count}} cette semaine"
+    "propertiesAddedValue": "{{count}} cette semaine",
+    "columnSource": "Source",
+    "sourcesTitle": "D’où viennent les inscriptions",
+    "sourcesEmpty": "Aucune réponse pour l’instant. Les nouvelles inscriptions apparaîtront ici.",
+    "sourcesPaying": "{{count}} payants",
+    "campaignsTitle": "Meilleures campagnes (liens UTM)",
+    "source_unknown": "Sans réponse"
   },
   "dashboard": {
     "pleaseLogInAgain": "Veuillez vous reconnecter.",
