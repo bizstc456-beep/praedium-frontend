@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api } from '../utils/backend';
+import { apiStream } from '../utils/backend';
 import { AI_TIMEOUT_MS } from '../utils/aiUpload';
 import '../styles/dashboard.css';
 import '../styles/features.css';
@@ -36,7 +36,7 @@ export default function AssistantPanel() {
   const inputRef = useRef(null);
 
   useEffect(() => {
-    try { sessionStorage.setItem(STORE, JSON.stringify(messages.slice(-20))); } catch { /* private mode */ }
+    try { sessionStorage.setItem(STORE, JSON.stringify(messages.filter((m) => m.content).slice(-20))); } catch { /* private mode */ }
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, open]);
   useEffect(() => { if (open && inputRef.current) inputRef.current.focus(); }, [open]);
@@ -52,13 +52,29 @@ export default function AssistantPanel() {
     if (!q || busy) return;
     setError('');
     setInput('');
-    const history = messages.slice(-8);
-    setMessages((prev) => [...prev, { role: 'user', content: q }]);
+    const history = messages.filter((m) => m.content && m.content.trim()).slice(-8);
+    // The answer is shown as it is written: an empty assistant bubble that
+    // fills up piece by piece.
+    setMessages((prev) => [...prev, { role: 'user', content: q }, { role: 'assistant', content: '' }]);
     setBusy(true);
+    const append = (piece) => setMessages((prev) => {
+      const next = prev.slice();
+      const last = next[next.length - 1];
+      next[next.length - 1] = { ...last, content: last.content + piece };
+      return next;
+    });
     try {
-      const data = await api('/api/assistant', { method: 'POST', body: { question: q, history }, timeoutMs: AI_TIMEOUT_MS });
-      setMessages((prev) => [...prev, { role: 'assistant', content: data.answer }]);
+      await apiStream('/api/assistant', { body: { question: q, history, stream: true }, timeoutMs: AI_TIMEOUT_MS, onText: append });
     } catch (err) {
+      // Take the unanswered question back out (so it isn't repeated in the
+      // chat) and put it back in the box to try again.
+      setMessages((prev) => {
+        const next = prev.slice();
+        if (next.length && next[next.length - 1].role === 'assistant' && !next[next.length - 1].content) next.pop();
+        if (next.length && next[next.length - 1].role === 'user' && next[next.length - 1].content === q) next.pop();
+        return next;
+      });
+      setInput(q);
       setError(err.message);
     } finally {
       setBusy(false);
@@ -94,12 +110,12 @@ export default function AssistantPanel() {
                 </div>
               </div>
             )}
-            {messages.map((m, i) => (
+            {messages.filter((m) => m.content).map((m, i) => (
               <div key={i} className={`pd-asst-msg ${m.role}`}>
                 {m.role === 'assistant' ? <Rich text={m.content} /> : <p>{m.content}</p>}
               </div>
             ))}
-            {busy && <div className="pd-asst-msg assistant pd-asst-typing"><span /><span /><span /></div>}
+            {busy && !(messages.length && messages[messages.length - 1].content) && <div className="pd-asst-msg assistant pd-asst-typing"><span /><span /><span /></div>}
             {error && <div className="pd-alert">{error}</div>}
           </div>
           <form className="pd-asst-form" onSubmit={(e) => { e.preventDefault(); ask(input); }}>

@@ -28,6 +28,79 @@ export async function api(path, { method = 'GET', body, form, auth = 'landlord',
   return apiRequest(`${BACKEND}${path}`, { method, headers, body: payload, ...(timeoutMs ? { timeoutMs } : {}) });
 }
 
+// POST that reads a streamed answer (server-sent events) and calls onText
+// with each piece of text as it arrives. Errors come back as ApiError,
+// like api(). Resolves with the whole text once the server says it's done.
+export async function apiStream(path, { body, auth = 'landlord', timeoutMs = 120000, onText } = {}) {
+  const token = await tokenFor(auth);
+  const headers = { 'Content-Type': 'application/json', Accept: 'text/event-stream' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+  const fail = (key) => new ApiError(i18n.t(key));
+  try {
+    let res;
+    try {
+      res = await fetch(`${BACKEND}${path}`, { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
+    } catch {
+      throw fail(timedOut ? 'errors.timeout' : 'errors.network');
+    }
+    const type = res.headers.get('Content-Type') || '';
+    if (!res.ok || !type.includes('text/event-stream') || !res.body) {
+      let data = null;
+      try { data = await res.json(); } catch { /* not JSON */ }
+      if (res.ok && data && typeof data.answer === 'string') {
+        if (onText) onText(data.answer);
+        return data.answer;
+      }
+      const code = data && data.code;
+      if (code === 'billing_required' && typeof window !== 'undefined' && !window.location.pathname.startsWith('/payment')) {
+        window.location.href = '/payment?billing=required';
+      }
+      throw new ApiError((data && data.error) || i18n.t('errors.generic'), { status: res.status, code, data });
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let full = '';
+    let finished = false;
+    for (;;) {
+      let chunk;
+      try {
+        chunk = await reader.read();
+      } catch {
+        throw fail(timedOut ? 'errors.timeout' : 'errors.network');
+      }
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      let cut = buffer.indexOf('\n\n');
+      while (cut !== -1) {
+        const event = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        cut = buffer.indexOf('\n\n');
+        const line = event.split('\n').find((l) => l.startsWith('data:'));
+        if (!line) continue;
+        let msg;
+        try { msg = JSON.parse(line.slice(5).trim()); } catch { continue; }
+        if (msg.type === 'text' && msg.text) {
+          full += msg.text;
+          if (onText) onText(msg.text);
+        } else if (msg.type === 'error') {
+          throw new ApiError(msg.error || i18n.t('errors.generic'));
+        } else if (msg.type === 'done') {
+          finished = true;
+        }
+      }
+    }
+    if (!finished && !full) throw fail('errors.network');
+    return full;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Saves a file (PDF, CSV) the API returns.
 export async function download(path, { auth = 'landlord', fallbackName = 'document' } = {}) {
   const token = await tokenFor(auth);
