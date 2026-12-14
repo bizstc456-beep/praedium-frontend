@@ -50,7 +50,9 @@
     "needHelp": "Besoin d'aide?",
     "contactSupport": "Contactez le soutien",
     "genericError": "Une erreur est survenue",
-    "emailNotConfirmed": "Veuillez confirmer votre courriel avant de vous connecter — vérifiez votre boîte de réception pour le lien de confirmation que nous vous avons envoyé."
+    "emailNotConfirmed": "Veuillez confirmer votre courriel avant de vous connecter — vérifiez votre boîte de réception pour le lien de confirmation que nous vous avons envoyé.",
+    "areYouTenant": "Vous êtes locataire?",
+    "tenantPortal": "Accéder au portail locataire"
   },
   "register": {
     "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères",
@@ -160,7 +162,9 @@
     "signIn": "Se connecter",
     "newHere": "Nouveau ici? Utilisez le lien d'invitation envoyé par courriel par votre propriétaire pour configurer votre compte.",
     "needHelp": "Besoin d'aide?",
-    "contactSupport": "Contactez le soutien"
+    "contactSupport": "Contactez le soutien",
+    "areYouLandlord": "Vous êtes propriétaire?",
+    "landlordSignIn": "Connexion propriétaire"
   },
   "tenantSetPassword": {
     "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères",

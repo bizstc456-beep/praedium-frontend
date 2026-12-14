@@ -77,6 +77,10 @@ export default function TenantLoginPage() {
           <p>{t('tenantLogin.newHere')}</p>
           <p className="pd-auth-support">{t('tenantLogin.needHelp')} <a href="mailto:support@praedium.pro">{t('tenantLogin.contactSupport')}</a></p>
         </div>
+        <div className="pd-auth-switch">
+          <span>{t('tenantLogin.areYouLandlord')}</span>{' '}
+          <Link to="/login">{t('tenantLogin.landlordSignIn')} <span aria-hidden="true">→</span></Link>
+        </div>
       </div>
     </div>
   );

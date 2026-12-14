@@ -50,7 +50,9 @@
     "needHelp": "Need help?",
     "contactSupport": "Contact support",
     "genericError": "An error occurred",
-    "emailNotConfirmed": "Please confirm your email before signing in — check your inbox for the confirmation link we sent you."
+    "emailNotConfirmed": "Please confirm your email before signing in — check your inbox for the confirmation link we sent you.",
+    "areYouTenant": "Are you a tenant?",
+    "tenantPortal": "Go to the tenant portal"
   },
   "register": {
     "passwordTooShort": "Password must be at least 6 characters",
@@ -160,7 +162,9 @@
     "signIn": "Sign in",
     "newHere": "New here? Use the invite link your landlord emailed you to set up your account.",
     "needHelp": "Need help?",
-    "contactSupport": "Contact support"
+    "contactSupport": "Contact support",
+    "areYouLandlord": "Are you a landlord?",
+    "landlordSignIn": "Landlord sign-in"
   },
   "tenantSetPassword": {
     "passwordTooShort": "Password must be at least 6 characters",

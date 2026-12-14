@@ -4091,3 +4091,21 @@
 @media (max-width: 420px) {
   .pd-datepicker-popover { width: min(266px, calc(100vw - 32px)); }
 }
+
+/* Link between the landlord and tenant sign-in pages. */
+.pd-auth-switch {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pd-line);
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--pd-ink2);
+}
+.pd-auth-switch a {
+  color: var(--pd-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+.pd-auth-switch a:hover {
+  text-decoration: underline;
+}

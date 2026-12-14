@@ -84,6 +84,10 @@ export default function LoginPage() {
           <p>{t('login.noAccount')} <Link to="/register">{t('login.signUp')}</Link></p>
           <p className="pd-auth-support">{t('login.needHelp')} <a href="mailto:support@praedium.pro">{t('login.contactSupport')}</a></p>
         </div>
+        <div className="pd-auth-switch">
+          <span>{t('login.areYouTenant')}</span>{' '}
+          <Link to="/tenant/login">{t('login.tenantPortal')} <span aria-hidden="true">→</span></Link>
+        </div>
       </div>
     </div>
   );
