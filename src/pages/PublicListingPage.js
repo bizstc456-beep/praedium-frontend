@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PublicFrame from '../components/PublicFrame';
@@ -24,6 +24,30 @@ export default function PublicListingPage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [formError, setFormError] = useState('');
+  const thumbsRef = useRef(null);
+  const touchX = useRef(null);
+  const photoCount = listing && listing.photos ? listing.photos.length : 0;
+  const step = (d) => setPhoto((p) => (photoCount ? (p + d + photoCount) % photoCount : 0));
+
+  // Left / right arrow keys change the photo (but not while typing in the form).
+  useEffect(() => {
+    if (photoCount < 2) return undefined;
+    const onKey = (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+      if (e.key === 'ArrowLeft') setPhoto((p) => (p - 1 + photoCount) % photoCount);
+      if (e.key === 'ArrowRight') setPhoto((p) => (p + 1) % photoCount);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [photoCount]);
+
+  // Keep the selected thumbnail in view.
+  useEffect(() => {
+    const strip = thumbsRef.current;
+    const btn = strip && strip.children[photo];
+    if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }, [photo]);
 
   useEffect(() => {
     (async () => {
@@ -85,9 +109,31 @@ export default function PublicListingPage() {
       <article className="pd-pub-listing">
         {l.photos.length > 0 && (
           <div className="pd-pub-gallery">
-            <img className="pd-pub-hero" src={l.photos[photo]} alt={t('publicListing.photoAlt', { n: photo + 1, total: l.photos.length })} />
+            <div
+              className="pd-pub-stage"
+              onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+              onTouchEnd={(e) => {
+                if (touchX.current == null) return;
+                const dx = e.changedTouches[0].clientX - touchX.current;
+                touchX.current = null;
+                if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+              }}
+            >
+              <img className="pd-pub-hero" src={l.photos[photo]} alt={t('publicListing.photoAlt', { n: photo + 1, total: l.photos.length })} />
+              {l.photos.length > 1 && (
+                <>
+                  <button type="button" className="pd-pub-nav pd-pub-prev" onClick={() => step(-1)} aria-label={t('publicListing.prevPhoto')}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                  </button>
+                  <button type="button" className="pd-pub-nav pd-pub-next" onClick={() => step(1)} aria-label={t('publicListing.nextPhoto')}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                  </button>
+                  <span className="pd-pub-count" aria-live="polite">{photo + 1} / {l.photos.length}</span>
+                </>
+              )}
+            </div>
             {l.photos.length > 1 && (
-              <div className="pd-pub-thumbs" role="list">
+              <div className="pd-pub-thumbs" role="list" ref={thumbsRef}>
                 {l.photos.map((src, i) => (
                   <button key={src} type="button" role="listitem" className={i === photo ? 'is-on' : ''} onClick={() => setPhoto(i)} aria-label={t('publicListing.photoAlt', { n: i + 1, total: l.photos.length })}>
                     <img src={src} alt="" />
@@ -106,6 +152,7 @@ export default function PublicListingPage() {
             <div className="pd-pub-price">
               <strong>{money(l.rent, lang)}</strong><span>{t('publicListing.perMonth')}</span>
             </div>
+            {!closed && !sent && <a className="pd-btn pd-btn-primary pd-pub-jump" href="#apply">{t('publicListing.applyNow')}</a>}
             <ul className="pd-pub-facts">
               {l.available_date && <li><span>{t('publicListing.available')}</span><strong>{longDate(l.available_date, lang)}</strong></li>}
               {facts.length > 0 && <li><span>{t('publicListing.layout')}</span><strong>{facts.join(' · ')}</strong></li>}
@@ -128,7 +175,7 @@ export default function PublicListingPage() {
             {l.landlord_name && <p className="pd-field-hint">{t('publicListing.listedBy', { name: l.landlord_name })}</p>}
           </div>
 
-          <aside className="pd-card pd-pub-apply" id="apply">
+          <section className="pd-card pd-pub-apply" id="apply">
             {sent ? (
               <div className="pd-pub-sent" role="status">
                 <h2>{t('publicListing.sentTitle')}</h2>
@@ -142,30 +189,26 @@ export default function PublicListingPage() {
                 <p className="pd-field-hint">{t('publicListing.applyIntro')}</p>
                 {formError && <div className="pd-alert" role="alert">{formError}</div>}
 
-                <div className="pd-field"><label htmlFor="ap-name">{t('publicListing.f_name')} *</label><input id="ap-name" className="pd-input" value={form.full_name} onChange={set('full_name')} autoComplete="name" required /></div>
-                <div className="pd-form-row pd-form-row-tight">
+                <div className="pd-pub-grid">
+                  <div className="pd-field"><label htmlFor="ap-name">{t('publicListing.f_name')} *</label><input id="ap-name" className="pd-input" value={form.full_name} onChange={set('full_name')} autoComplete="name" required /></div>
                   <div className="pd-field"><label htmlFor="ap-email">{t('publicListing.f_email')} *</label><input id="ap-email" type="email" className="pd-input" value={form.email} onChange={set('email')} autoComplete="email" required /></div>
                   <div className="pd-field"><label htmlFor="ap-phone">{t('publicListing.f_phone')} *</label><input id="ap-phone" type="tel" className="pd-input" value={form.phone} onChange={set('phone')} autoComplete="tel" required /></div>
-                </div>
-                <div className="pd-form-row pd-form-row-tight">
                   <div className="pd-field"><label htmlFor="ap-movein">{t('publicListing.f_move_in')}</label><DatePicker id="ap-movein" value={form.move_in_date} onChange={(d) => setForm({ ...form, move_in_date: d })} /></div>
                   <div className="pd-field"><label htmlFor="ap-occ">{t('publicListing.f_occupants')}</label><input id="ap-occ" className="pd-input" inputMode="numeric" value={form.occupants} onChange={set('occupants')} /></div>
+                  <div className="pd-field"><label htmlFor="ap-addr">{t('publicListing.f_current_address')}</label><input id="ap-addr" className="pd-input" value={form.current_address} onChange={set('current_address')} autoComplete="street-address" /></div>
                 </div>
-                <div className="pd-field"><label htmlFor="ap-addr">{t('publicListing.f_current_address')}</label><input id="ap-addr" className="pd-input" value={form.current_address} onChange={set('current_address')} autoComplete="street-address" /></div>
 
                 <h3>{t('publicListing.refsTitle')}</h3>
-                <div className="pd-form-row pd-form-row-tight">
+                <div className="pd-pub-grid">
                   <div className="pd-field"><label htmlFor="ap-ll">{t('publicListing.f_current_landlord')}</label><input id="ap-ll" className="pd-input" value={form.current_landlord_name} onChange={set('current_landlord_name')} /></div>
                   <div className="pd-field"><label htmlFor="ap-llp">{t('publicListing.f_current_landlord_phone')}</label><input id="ap-llp" type="tel" className="pd-input" value={form.current_landlord_phone} onChange={set('current_landlord_phone')} /></div>
-                </div>
-                <div className="pd-field"><label htmlFor="ap-years">{t('publicListing.f_years_at_current')}</label><input id="ap-years" className="pd-input" value={form.years_at_current} onChange={set('years_at_current')} /></div>
-                <div className="pd-form-row pd-form-row-tight">
+                  <div className="pd-field"><label htmlFor="ap-years">{t('publicListing.f_years_at_current')}</label><input id="ap-years" className="pd-input" value={form.years_at_current} onChange={set('years_at_current')} /></div>
                   <div className="pd-field"><label htmlFor="ap-ref">{t('publicListing.f_reference')}</label><input id="ap-ref" className="pd-input" value={form.reference_name} onChange={set('reference_name')} /></div>
                   <div className="pd-field"><label htmlFor="ap-refp">{t('publicListing.f_reference_phone')}</label><input id="ap-refp" type="tel" className="pd-input" value={form.reference_phone} onChange={set('reference_phone')} /></div>
                 </div>
 
                 <h3>{t('publicListing.otherTitle')}</h3>
-                <div className="pd-form-row pd-form-row-tight">
+                <div className="pd-pub-grid">
                   <div className="pd-field"><label htmlFor="ap-pets">{t('publicListing.f_pets')}</label><input id="ap-pets" className="pd-input" value={form.pets} onChange={set('pets')} placeholder={t('publicListing.petsPlaceholder')} /></div>
                   <div className="pd-field">
                     <label htmlFor="ap-smoke">{t('publicListing.f_smoker')}</label>
@@ -175,25 +218,29 @@ export default function PublicListingPage() {
                       <option value="yes">{t('publicListing.yes')}</option>
                     </select>
                   </div>
+                  <div className="pd-field pd-pub-span-all"><label htmlFor="ap-msg">{t('publicListing.f_message')}</label><textarea id="ap-msg" className="pd-input" rows={4} value={form.message} onChange={set('message')} maxLength={2000} /></div>
                 </div>
-                <div className="pd-field"><label htmlFor="ap-msg">{t('publicListing.f_message')}</label><textarea id="ap-msg" className="pd-input" rows={4} value={form.message} onChange={set('message')} maxLength={2000} /></div>
 
                 <div className="pd-hp" aria-hidden="true">
                   <label htmlFor="ap-website">Website</label>
                   <input id="ap-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
                 </div>
 
-                <label className="pd-checkbox-label pd-consent">
-                  <input type="checkbox" checked={form.consent} onChange={set('consent')} />
-                  <span>{t('publicListing.consent')}</span>
-                </label>
-                <p className="pd-field-hint">{t('publicListing.privacy')}</p>
-                <button type="submit" className="pd-btn pd-btn-primary pd-btn-block" disabled={sending}>
-                  {sending ? t('publicListing.sending') : t('publicListing.send')}
-                </button>
+                <div className="pd-pub-submit">
+                  <div>
+                    <label className="pd-checkbox-label pd-consent">
+                      <input type="checkbox" checked={form.consent} onChange={set('consent')} />
+                      <span>{t('publicListing.consent')}</span>
+                    </label>
+                    <p className="pd-field-hint">{t('publicListing.privacy')}</p>
+                  </div>
+                  <button type="submit" className="pd-btn pd-btn-primary" disabled={sending}>
+                    {sending ? t('publicListing.sending') : t('publicListing.send')}
+                  </button>
+                </div>
               </form>
             )}
-          </aside>
+          </section>
         </div>
       </article>
     </PublicFrame>

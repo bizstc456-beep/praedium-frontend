@@ -1625,7 +1625,10 @@
     "sending": "Sending…",
     "sentTitle": "Application sent ✓",
     "sentBody": "The landlord received your application. A confirmation was sent to your email. They’ll contact you if they’d like to go further.",
-    "footer": "Rental listing powered by Praedium"
+    "footer": "Rental listing powered by Praedium",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "applyNow": "Apply for this home"
   },
   "inspections": {
     "pageTitle": "Inspections",

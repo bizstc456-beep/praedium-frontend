@@ -1625,7 +1625,10 @@
     "sending": "Envoi…",
     "sentTitle": "Demande envoyée ✓",
     "sentBody": "Le propriétaire a reçu votre demande. Une confirmation vous a été envoyée par courriel. Il communiquera avec vous s’il souhaite aller plus loin.",
-    "footer": "Annonce de location propulsée par Praedium"
+    "footer": "Annonce de location propulsée par Praedium",
+    "prevPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "applyNow": "Faire une demande de location"
   },
   "inspections": {
     "pageTitle": "Inspections",
