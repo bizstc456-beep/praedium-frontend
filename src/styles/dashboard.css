@@ -4109,3 +4109,17 @@
 .pd-auth-switch a:hover {
   text-decoration: underline;
 }
+
+/* Founding-landlord offer on the plans page */
+.pd-founding {
+  border: 1px solid var(--pd-accent);
+  background: var(--pd-accent-soft);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 0 0 20px;
+  max-width: 760px;
+}
+.pd-founding-title { font-weight: 700; color: var(--pd-accent); margin-bottom: 4px; }
+.pd-founding p { margin: 0 0 8px; font-size: 13.5px; color: var(--pd-ink); line-height: 1.5; }
+.pd-founding-spots { font-size: 12.5px; font-weight: 700; color: var(--pd-ink); }
+.pd-founding-price { margin: -4px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--pd-accent); }

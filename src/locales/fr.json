@@ -1046,6 +1046,12 @@
           "Intégration dédiée"
         ]
       }
+    },
+    "founding": {
+      "title": "Offre propriétaires fondateurs",
+      "body": "Soyez parmi nos premiers propriétaires : 50 % de rabais sur vos 3 premiers mois payés, puis le prix d'aujourd'hui reste bloqué tant que vous restez abonné. Appliqué automatiquement au paiement.",
+      "spots": "{{remaining}} places sur {{limit}} restantes",
+      "cardPrice": "{{price}} $/mois pour vos 3 premiers mois"
     }
   },
   "maintenance": {

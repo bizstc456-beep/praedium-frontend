@@ -1046,6 +1046,12 @@
           "Dedicated onboarding"
         ]
       }
+    },
+    "founding": {
+      "title": "Founding landlord offer",
+      "body": "Be one of our first landlords: 50% off your first 3 paid months, then today's price stays locked for as long as you stay subscribed. Applied automatically at checkout.",
+      "spots": "{{remaining}} of {{limit}} spots left",
+      "cardPrice": "${{price}}/month for your first 3 months"
     }
   },
   "maintenance": {

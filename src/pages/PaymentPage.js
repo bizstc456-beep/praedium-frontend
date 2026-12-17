@@ -13,7 +13,7 @@ const TIERS = [
 ];
 
 export default function PaymentPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const billingRequired = searchParams.get('billing') === 'required';
   const [user, setUser] = useState(null);
@@ -25,6 +25,18 @@ export default function PaymentPage() {
   // The tier a user just clicked "Switch to X" on, awaiting confirmation in
   // the pd-modal below -- null means no confirmation dialog is open.
   const [pendingTier, setPendingTier] = useState(null);
+  // Founding-landlord offer (server: lib/founding.js). Null until loaded or
+  // when the request fails -- the page then just shows regular prices.
+  const [founding, setFounding] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/public/founding-offer`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!cancelled && d) setFounding(d); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     getUserAndPlan();
@@ -185,6 +197,8 @@ export default function PaymentPage() {
     }
   };
 
+  const showFounding = !!(founding && founding.active && founding.remaining > 0 && plan && !plan.has_subscription);
+
   return (
     <AppShell active="billing">
       <div className="pd-pricing-wrap pd-pricing-wrap-wide">
@@ -288,6 +302,14 @@ export default function PaymentPage() {
           </>
         )}
 
+        {showFounding && (
+          <div className="pd-founding" role="note">
+            <div className="pd-founding-title">{t('payment.founding.title')}</div>
+            <p>{t('payment.founding.body')}</p>
+            <div className="pd-founding-spots">{t('payment.founding.spots', { remaining: founding.remaining, limit: founding.limit })}</div>
+          </div>
+        )}
+
         <div className="pd-trial-badge">{t('payment.trialBadge', { days: plan?.trial_days || 30 })}</div>
         <p className="pd-trial-note">{t('payment.trialNote', { days: plan?.trial_days || 30 })}</p>
 
@@ -306,6 +328,9 @@ export default function PaymentPage() {
                   <h2>{t(`payment.tiers.${tier.key}.name`)}</h2>
                   <div className="pd-price-amount">${tier.price}<span className="period">{t('payment.perMonth')}</span></div>
                 </div>
+                {showFounding && (
+                  <p className="pd-founding-price">{t('payment.founding.cardPrice', { price: (tier.price / 2).toLocaleString(i18n.language && i18n.language.startsWith('fr') ? 'fr-CA' : 'en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}</p>
+                )}
                 <p className="pd-price-sub">{t(`payment.tiers.${tier.key}.unitLimit`)} &middot; {t(`payment.tiers.${tier.key}.blurb`)}</p>
 
                 <div className="pd-feature-list">
