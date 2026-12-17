@@ -15,6 +15,25 @@ export default function AdminPartners() {
   const [form, setForm] = useState({ name: '', email: '', code: '' });
   const [busy, setBusy] = useState(null);
   const [copied, setCopied] = useState('');
+  const [sent, setSent] = useState('');
+  // Partner whose "Send links" button was clicked: we then ask which language.
+  const [choosing, setChoosing] = useState('');
+
+  // Emails the partner their share link and private stats link.
+  const sendLinks = async (p, lang) => {
+    setBusy(p.id + 'send');
+    setChoosing('');
+    setError('');
+    try {
+      await api(`/api/admin/partners/${p.id}/send-links`, { method: 'POST', body: { lang } });
+      setSent(p.id);
+      setTimeout(() => setSent(''), 4000);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const load = async () => {
     try {
@@ -107,6 +126,24 @@ export default function AdminPartners() {
                     <td>{money(p.paid_cents)}</td>
                     <td>
                       <div className="pd-admin-partner-links">
+                        {choosing === p.id ? (
+                          <div className="pd-admin-send-choice" role="group" aria-label={t('adminPartners.chooseLanguage')}>
+                            <span>{t('adminPartners.chooseLanguage')}</span>
+                            <button type="button" className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => sendLinks(p, 'fr')}>Français</button>
+                            <button type="button" className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => sendLinks(p, 'en')}>English</button>
+                            <button type="button" className="pd-btn pd-btn-secondary pd-btn-sm" onClick={() => setChoosing('')} aria-label={t('adminPartners.cancel')}>×</button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="pd-btn pd-btn-primary pd-btn-sm"
+                            disabled={!p.email || busy !== null}
+                            title={p.email ? t('adminPartners.sendLinksTo', { email: p.email }) : t('adminPartners.noEmail')}
+                            onClick={() => setChoosing(p.id)}
+                          >
+                            {busy === p.id + 'send' ? t('adminPartners.sending') : sent === p.id ? t('adminPartners.sent') : t('adminPartners.sendLinks')}
+                          </button>
+                        )}
                         <button type="button" className="pd-btn pd-btn-secondary pd-btn-sm" onClick={() => copy(`l${p.id}`, partnerLink)}>{copied === `l${p.id}` ? t('adminPartners.copied') : t('adminPartners.copyLink')}</button>
                         <button type="button" className="pd-btn pd-btn-secondary pd-btn-sm" onClick={() => copy(`s${p.id}`, statsLink)}>{copied === `s${p.id}` ? t('adminPartners.copied') : t('adminPartners.copyStats')}</button>
                       </div>

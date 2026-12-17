@@ -105,7 +105,7 @@
     "heardAboutDetail_facebook": "Quelle page ou quel groupe? (facultatif)",
     "heardAboutDetail_other": "Dites-nous où (facultatif)",
     "heardAboutDetailPlaceholder": "",
-    "partnerNote": "Vous vous inscrivez grâce à {{name}} : votre essai gratuit est de 60 jours au lieu de 30."
+    "partnerNote": "Vous vous inscrivez grâce à {{name}} : vous obtenez 50 % de rabais sur vos 3 premiers mois payés."
   },
   "subscribe": {
     "title": "Choisissez votre forfait pour continuer",
@@ -1060,7 +1060,9 @@
       "title": "Offre propriétaires fondateurs",
       "body": "Soyez parmi nos premiers propriétaires : 50 % de rabais sur vos 3 premiers mois payés, puis le prix d'aujourd'hui reste bloqué tant que vous restez abonné. Appliqué automatiquement au paiement.",
       "spots": "{{remaining}} places sur {{limit}} restantes",
-      "cardPrice": "{{price}} $/mois pour vos 3 premiers mois"
+      "cardPrice": "{{price}} $/mois pour vos 3 premiers mois",
+      "partnerTitle": "Votre offre partenaire",
+      "partnerBody": "Parce que vous vous êtes inscrit grâce à l'un de nos partenaires : 50 % de rabais sur vos 3 premiers mois payés. Appliqué automatiquement au paiement."
     }
   },
   "maintenance": {
@@ -2001,7 +2003,7 @@
     "yourLink": "Votre lien",
     "copy": "Copier",
     "copied": "Copié",
-    "how": "Les propriétaires qui s’inscrivent avec votre lien ont un essai gratuit de 60 jours. Vous gagnez {{amount}} pour chacun, une seule fois, quand leur premier mois payé passe, peu importe le forfait choisi.",
+    "how": "Les propriétaires qui s’inscrivent avec votre lien obtiennent 50 % de rabais sur leurs 3 premiers mois payés. Vous gagnez {{amount}} pour chacun, une seule fois, dès que leur premier mois payé passe (environ un mois après l’inscription), peu importe le forfait choisi.",
     "referralsTitle": "Propriétaires que vous avez référés",
     "none": "Aucune inscription pour l’instant. Partagez votre lien et elles apparaîtront ici.",
     "colSignedUp": "Inscription",
@@ -2020,7 +2022,7 @@
   },
   "adminPartners": {
     "title": "Partenaires affiliés",
-    "intro": "Chaque partenaire gagne 50 $ une seule fois quand un propriétaire référé paie son premier mois. Ses propriétaires ont un essai de 60 jours.",
+    "intro": "Chaque partenaire gagne 50 $ une seule fois quand un propriétaire référé paie son premier mois (environ un mois après l’inscription). Ses propriétaires obtiennent toujours 50 % de rabais sur leurs 3 premiers mois payés (sans prix bloqué).",
     "loadError": "Impossible de charger les partenaires.",
     "loading": "Chargement des partenaires…",
     "empty": "Aucun partenaire pour l’instant. Ajoutez le premier ci-dessus.",
@@ -2042,6 +2044,13 @@
     "markPaid": "Marquer {{amount}} versés",
     "pause": "Mettre en pause",
     "resume": "Réactiver",
-    "paused": "en pause"
+    "paused": "en pause",
+    "sendLinks": "Envoyer les liens par courriel",
+    "sendLinksTo": "Envoyer le lien partenaire et le lien des résultats à {{email}}",
+    "noEmail": "Ajoutez un courriel pour ce partenaire pour envoyer les liens",
+    "sending": "Envoi…",
+    "sent": "Envoyé ✓",
+    "chooseLanguage": "Courriel en :",
+    "cancel": "Annuler"
   }
 }

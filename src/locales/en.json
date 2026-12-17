@@ -105,7 +105,7 @@
     "heardAboutDetail_facebook": "Which page or group? (optional)",
     "heardAboutDetail_other": "Tell us where (optional)",
     "heardAboutDetailPlaceholder": "",
-    "partnerNote": "You’re joining through {{name}}: your free trial is 60 days instead of 30."
+    "partnerNote": "You’re joining through {{name}}: you get 50% off your first 3 paid months."
   },
   "subscribe": {
     "title": "Choose your plan to continue",
@@ -1060,7 +1060,9 @@
       "title": "Founding landlord offer",
       "body": "Be one of our first landlords: 50% off your first 3 paid months, then today's price stays locked for as long as you stay subscribed. Applied automatically at checkout.",
       "spots": "{{remaining}} of {{limit}} spots left",
-      "cardPrice": "${{price}}/month for your first 3 months"
+      "cardPrice": "${{price}}/month for your first 3 months",
+      "partnerTitle": "Your partner offer",
+      "partnerBody": "Because you joined through one of our partners: 50% off your first 3 paid months. Applied automatically at checkout."
     }
   },
   "maintenance": {
@@ -2001,7 +2003,7 @@
     "yourLink": "Your link",
     "copy": "Copy",
     "copied": "Copied",
-    "how": "Landlords who sign up through your link get a 60-day free trial. You earn {{amount}} for each one, once, when their first paid month goes through, whatever plan they choose.",
+    "how": "Landlords who sign up through your link get 50% off their first 3 paid months. You earn {{amount}} for each one, once, as soon as their first paid month goes through (about a month after signup), whatever plan they choose.",
     "referralsTitle": "Landlords you sent",
     "none": "No signups yet. Share your link and they’ll show up here.",
     "colSignedUp": "Signed up",
@@ -2020,7 +2022,7 @@
   },
   "adminPartners": {
     "title": "Affiliate partners",
-    "intro": "Each partner earns a one-time $50 when a landlord they sent pays their first month. Their landlords get a 60-day trial.",
+    "intro": "Each partner earns a one-time $50 when a landlord they sent pays their first month (about a month after signup). Their landlords always get 50% off their first 3 paid months (no price lock).",
     "loadError": "Partners could not be loaded.",
     "loading": "Loading partners…",
     "empty": "No partners yet. Add the first one above.",
@@ -2042,6 +2044,13 @@
     "markPaid": "Mark {{amount}} paid",
     "pause": "Pause",
     "resume": "Resume",
-    "paused": "paused"
+    "paused": "paused",
+    "sendLinks": "Send links by email",
+    "sendLinksTo": "Email the partner link and stats link to {{email}}",
+    "noEmail": "Add an email for this partner to send the links",
+    "sending": "Sending…",
+    "sent": "Sent ✓",
+    "chooseLanguage": "Email in:",
+    "cancel": "Cancel"
   }
 }

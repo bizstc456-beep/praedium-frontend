@@ -409,3 +409,6 @@ label.pd-btn { cursor: pointer; }
 @media (max-width: 760px) { .pd-partner-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pd-partner-page .pd-card { margin: 0; }
 @media (max-width: 760px) { .pd-partner-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+.pd-admin-send-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--pd-accent); border-radius: 10px; background: var(--pd-accent-soft); }
+.pd-admin-send-choice span { font-size: 12px; font-weight: 600; color: var(--pd-ink); margin-right: 2px; }

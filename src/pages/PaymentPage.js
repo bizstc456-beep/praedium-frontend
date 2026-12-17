@@ -197,7 +197,10 @@ export default function PaymentPage() {
     }
   };
 
-  const showFounding = !!(founding && founding.active && founding.remaining > 0 && plan && !plan.has_subscription);
+  // Landlords from an affiliate partner get the founding deal even when the
+  // public spots are gone (plan.founding_partner, from the server).
+  const partnerFounding = !!(plan && !plan.has_subscription && plan.founding_partner);
+  const showFounding = partnerFounding || !!(founding && founding.active && founding.remaining > 0 && plan && !plan.has_subscription);
 
   return (
     <AppShell active="billing">
@@ -304,9 +307,11 @@ export default function PaymentPage() {
 
         {showFounding && (
           <div className="pd-founding" role="note">
-            <div className="pd-founding-title">{t('payment.founding.title')}</div>
-            <p>{t('payment.founding.body')}</p>
-            <div className="pd-founding-spots">{t('payment.founding.spots', { remaining: founding.remaining, limit: founding.limit })}</div>
+            <div className="pd-founding-title">{partnerFounding ? t('payment.founding.partnerTitle') : t('payment.founding.title')}</div>
+            <p>{partnerFounding ? t('payment.founding.partnerBody') : t('payment.founding.body')}</p>
+            {!partnerFounding && founding && (
+              <div className="pd-founding-spots">{t('payment.founding.spots', { remaining: founding.remaining, limit: founding.limit })}</div>
+            )}
           </div>
         )}
 
