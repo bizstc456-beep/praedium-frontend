@@ -4,7 +4,10 @@ import { Link } from 'react-router-dom';
 import { loadTracking } from '../utils/tracking';
 import '../styles/cookieConsent.css';
 
-const CONSENT_KEY = 'pd-cookie-consent';
+// v2 (Dec 2026): the choice now also covers ad measurement (Meta, Google
+// Ads), so earlier answers, given for analytics only, are asked again.
+export const COOKIE_CONSENT_KEY = 'pd-cookie-consent-v2';
+const CONSENT_KEY = COOKIE_CONSENT_KEY;
 
 export default function CookieConsentBanner() {
   const { t } = useTranslation();

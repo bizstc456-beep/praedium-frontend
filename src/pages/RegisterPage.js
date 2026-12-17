@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../utils/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../components/LanguageToggle';
 import PasswordInput from '../components/PasswordInput';
 import { apiRequest } from '../utils/api';
-import { getAttribution } from '../utils/attribution';
+import { getAttribution, getPartner } from '../utils/attribution';
 import { trackSignup } from '../utils/tracking';
 import '../styles/dashboard.css';
 import BrandMark from '../components/BrandMark';
@@ -32,6 +32,19 @@ export default function RegisterPage() {
   const [referralCode, setReferralCode] = useState(
     () => new URLSearchParams(window.location.search).get('ref') || ''
   );
+  // Affiliate partner from a partner link (see utils/attribution.js). The
+  // backend only keeps it if the code belongs to an active partner.
+  const [partner, setPartner] = useState(null);
+  useEffect(() => {
+    const code = getPartner();
+    if (!code) return undefined;
+    let cancelled = false;
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/public/partner-code/${encodeURIComponent(code)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!cancelled && d && d.name) setPartner({ code: d.code, name: d.name }); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
   // "How did you hear about Praedium?" -- tells us which marketing works.
   const [heardAbout, setHeardAbout] = useState('');
   const [heardAboutDetail, setHeardAboutDetail] = useState('');
@@ -75,6 +88,7 @@ export default function RegisterPage() {
           name,
           phone,
           ...(referredByCode ? { referred_by_code: referredByCode } : {}),
+          ...(getPartner() ? { partner_code: getPartner() } : {}),
           heard_about: heardAbout,
           ...(heardAboutDetail.trim() ? { heard_about_detail: heardAboutDetail.trim() } : {}),
           ...(getAttribution() ? { attribution: getAttribution() } : {}),
@@ -149,6 +163,11 @@ export default function RegisterPage() {
           <h1>{t('register.createAccount')}</h1>
           <p>{t('register.trialSubtitle')}</p>
         </div>
+        {partner && (
+          <div className="pd-partner-note" role="note">
+            {t('register.partnerNote', { name: partner.name })}
+          </div>
+        )}
         <form onSubmit={handleRegister}>
           {error && <div className="pd-alert-danger">{error}</div>}
           <div className="pd-field">

@@ -4,6 +4,7 @@ import { supabase } from '../utils/supabaseClient';
 import AppShell from '../components/AppShell';
 import CountUp from '../components/CountUp';
 import { apiRequest } from '../utils/api';
+import AdminPartners from '../components/AdminPartners';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -261,6 +262,8 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
+
+          <AdminPartners />
         </div>
 
         <div className="pd-rail">

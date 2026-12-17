@@ -35,6 +35,7 @@ import { trackPageView } from './utils/tracking';
 // Newer pages load on demand, so the first screen stays fast.
 const ListingsPage = lazy(() => import('./pages/ListingsPage'));
 const PublicListingPage = lazy(() => import('./pages/PublicListingPage'));
+const PartnerStatsPage = lazy(() => import('./pages/PartnerStatsPage'));
 const InspectionsPage = lazy(() => import('./pages/InspectionsPage'));
 const InspectionEditorPage = lazy(() => import('./pages/InspectionEditorPage'));
 const MileagePage = lazy(() => import('./pages/MileagePage'));
@@ -168,6 +169,7 @@ function App() {
           <Route path="/mileage" element={gated(<MileagePage />)} />
           <Route path="/owners" element={gated(<OwnersPage />)} />
           <Route path="/l/:slug" element={<PublicListingPage />} />
+          <Route path="/partner/:token" element={<PartnerStatsPage />} />
           <Route path="/owner/:token" element={<OwnerPortalPage />} />
           <Route path="/join/:token" element={<JoinTeamPage />} />
           <Route path="/terms" element={<TermsOfServicePage />} />

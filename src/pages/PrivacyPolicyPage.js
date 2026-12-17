@@ -3,6 +3,14 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import '../styles/dashboard.css';
 import '../styles/legal.css';
+import { COOKIE_CONSENT_KEY } from '../components/CookieConsentBanner';
+
+// Lets a visitor withdraw or change their cookie choice: forget it and
+// reload, so the banner asks again and nothing loads until they answer.
+function resetCookieChoice() {
+  try { localStorage.removeItem(COOKIE_CONSENT_KEY); } catch { /* blocked */ }
+  window.location.reload();
+}
 
 export default function PrivacyPolicyPage() {
   const { t } = useTranslation();
@@ -57,6 +65,10 @@ export default function PrivacyPolicyPage() {
                 <td>{t('privacyPolicy.section2Row7What')}</td>
                 <td>{t('privacyPolicy.section2Row7Why')}</td>
               </tr>
+              <tr>
+                <td>{t('privacyPolicy.section2Row8What')}</td>
+                <td>{t('privacyPolicy.section2Row8Why')}</td>
+              </tr>
             </tbody>
           </table>
           <p>{t('privacyPolicy.section2Para2')}</p>
@@ -72,6 +84,8 @@ export default function PrivacyPolicyPage() {
             <li>{t('privacyPolicy.section3Item4')}</li>
             <li>{t('privacyPolicy.section3Item5')}</li>
             <li>{t('privacyPolicy.section3Item6')}</li>
+            <li>{t('privacyPolicy.section3Item7')}</li>
+            <li>{t('privacyPolicy.section3Item8')}</li>
           </ul>
           <p>
             <strong>{t('privacyPolicy.section3Para2Label')}</strong> {t('privacyPolicy.section3Para2')}
@@ -103,6 +117,15 @@ export default function PrivacyPolicyPage() {
           </p>
           <p>
             <strong>{t('privacyPolicy.section6CookiesLabel')}</strong> {t('privacyPolicy.section6Cookies')}
+          </p>
+          <p>
+            <strong>{t('privacyPolicy.section6AdsLabel')}</strong> {t('privacyPolicy.section6Ads')}
+          </p>
+          <p>
+            {t('privacyPolicy.section6ChangeChoice')}{' '}
+            <button type="button" className="pd-legal-linkbtn" onClick={resetCookieChoice}>
+              {t('privacyPolicy.section6ChangeChoiceButton')}
+            </button>
           </p>
           <p>
             <strong>{t('privacyPolicy.section6ChildrenLabel')}</strong> {t('privacyPolicy.section6Children')}

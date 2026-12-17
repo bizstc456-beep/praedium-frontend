@@ -33,3 +33,22 @@ test('records older than 90 days are ignored', () => {
   captureFirstTouch(loc('?utm_source=new'), '');
   expect(getAttribution().utm_source).toBe('new');
 });
+
+describe('partner links', () => {
+  const { capturePartner, getPartner } = require('./attribution');
+  beforeEach(() => localStorage.clear());
+
+  test('remembers a cleaned partner code and the latest one wins', () => {
+    capturePartner({ search: '?partner=mrex' });
+    expect(getPartner()).toBe('MREX');
+    capturePartner({ search: '?utm_source=x' });
+    expect(getPartner()).toBe('MREX');
+    capturePartner({ search: '?partner=apq<script>' });
+    expect(getPartner()).toBe('APQSCRIPT');
+  });
+
+  test('expires after 90 days', () => {
+    localStorage.setItem('pd-partner', JSON.stringify({ code: 'OLD', at: new Date(Date.now() - 91 * 86400000).toISOString() }));
+    expect(getPartner()).toBeNull();
+  });
+});

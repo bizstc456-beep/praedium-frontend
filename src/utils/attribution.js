@@ -52,3 +52,30 @@ export function captureFirstTouch(loc = window.location, referrer = document.ref
 export function getAttribution() {
   return read();
 }
+
+// Affiliate partner from a partner link (?partner=CODE, passed along by the
+// marketing site too). Kept separately from first-touch so a partner link
+// counts even after an earlier visit; the latest partner link wins. 90 days.
+const PARTNER_KEY = 'pd-partner';
+
+export function capturePartner(loc = window.location) {
+  try {
+    const code = new URLSearchParams(loc.search).get('partner');
+    if (!code) return;
+    const clean = code.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
+    if (clean) localStorage.setItem(PARTNER_KEY, JSON.stringify({ code: clean, at: new Date().toISOString() }));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+export function getPartner() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PARTNER_KEY) || 'null');
+    if (!raw || !raw.code) return null;
+    const ageDays = (Date.now() - new Date(raw.at).getTime()) / 86400000;
+    return ageDays <= MAX_AGE_DAYS ? raw.code : null;
+  } catch {
+    return null;
+  }
+}

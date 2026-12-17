@@ -380,3 +380,32 @@ label.pd-btn { cursor: pointer; }
   .pd-pub-ref-remove { margin-top: -6px; margin-bottom: 18px; }
   .pd-pub-ref-x { height: 36px; }
 }
+
+/* Affiliate partners */
+.pd-btn-sm { padding: 6px 12px; font-size: 12.5px; min-height: 0; }
+.pd-partner-note {
+  margin: 0 0 16px; padding: 10px 14px; border-radius: 10px;
+  background: var(--pd-accent-soft); color: var(--pd-ink);
+  border: 1px solid var(--pd-accent); font-size: 13.5px; line-height: 1.45;
+}
+.pd-admin-partners { margin-top: 32px; }
+.pd-admin-partner-form { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr auto; gap: 0 12px; align-items: end; margin: 12px 0 8px; }
+.pd-admin-partner-form .pd-btn { margin-bottom: 16px; }
+.pd-admin-partner-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-row-muted td { opacity: .55; }
+@media (max-width: 760px) { .pd-admin-partner-form { grid-template-columns: 1fr; } }
+
+.pd-partner-page { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.pd-partner-page h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); }
+.pd-partner-page h2 { margin: 0 0 12px; font-size: 17px; }
+.pd-partner-kicker { margin: 0 0 -12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pd-accent); }
+.pd-partner-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.pd-partner-tiles > div { background: var(--pd-card, #fffdf8); border: 1px solid var(--pd-line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pd-partner-tiles span { font-size: 12.5px; color: var(--pd-ink2); }
+.pd-partner-tiles b { font-size: 26px; font-variant-numeric: tabular-nums; color: var(--pd-ink); }
+.pd-partner-link-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pd-partner-link-row code { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; border-radius: 10px; background: var(--pd-accent-soft); font-size: 13.5px; }
+.pd-partner-link p { margin: 12px 0 0; font-size: 14px; line-height: 1.55; color: var(--pd-ink2); }
+@media (max-width: 760px) { .pd-partner-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pd-partner-page .pd-card { margin: 0; }
+@media (max-width: 760px) { .pd-partner-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
