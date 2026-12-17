@@ -349,3 +349,34 @@ label.pd-btn { cursor: pointer; }
 /* Date pickers that sit in a row instead of a form column. */
 .pd-range-custom .pd-datepicker { min-width: 165px; }
 .pd-datepicker.pd-month { width: auto; min-width: 190px; }
+
+/* Public listing: add / remove extra references */
+.pd-pub-add-ref {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-top: 14px; padding: 4px 6px 4px 4px;
+  background: none; border: 0; cursor: pointer;
+  font: inherit; font-weight: 600; font-size: 14px; color: var(--pd-accent);
+  border-radius: 999px;
+}
+.pd-pub-add-ref-plus {
+  display: inline-grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--pd-gradient);
+  color: #1e1912;
+  box-shadow: 0 4px 12px -6px rgba(176, 128, 47, .8);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.pd-pub-add-ref:hover .pd-pub-add-ref-plus { transform: scale(1.06); box-shadow: 0 6px 16px -6px rgba(176, 128, 47, .9); }
+.pd-pub-add-ref:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 3px; }
+.pd-pub-ref-remove { display: flex; align-items: flex-end; margin-bottom: 12px; }
+.pd-pub-ref-x {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 42px; padding: 0 12px;
+  background: none; border: 1px solid var(--pd-line); border-radius: 10px;
+  color: var(--pd-ink2); font: inherit; font-size: 13px; cursor: pointer;
+}
+.pd-pub-ref-x:hover { color: var(--pd-ink); border-color: var(--pd-ink2); }
+@media (max-width: 560px) {
+  .pd-pub-ref-remove { margin-top: -6px; margin-bottom: 18px; }
+  .pd-pub-ref-x { height: 36px; }
+}

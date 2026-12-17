@@ -1634,7 +1634,11 @@
     "footer": "Rental listing powered by Praedium",
     "prevPhoto": "Previous photo",
     "nextPhoto": "Next photo",
-    "applyNow": "Apply for this home"
+    "applyNow": "Apply for this home",
+    "f_reference_n": "Other reference {{n}} (name)",
+    "addReference": "Add a reference",
+    "remove": "Remove",
+    "removeReference": "Remove reference {{n}}"
   },
   "inspections": {
     "pageTitle": "Inspections",

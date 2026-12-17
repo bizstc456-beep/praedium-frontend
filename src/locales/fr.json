@@ -1634,7 +1634,11 @@
     "footer": "Annonce de location propulsée par Praedium",
     "prevPhoto": "Photo précédente",
     "nextPhoto": "Photo suivante",
-    "applyNow": "Faire une demande de location"
+    "applyNow": "Faire une demande de location",
+    "f_reference_n": "Autre référence {{n}} (nom)",
+    "addReference": "Ajouter une référence",
+    "remove": "Retirer",
+    "removeReference": "Retirer la référence {{n}}"
   },
   "inspections": {
     "pageTitle": "Inspections",

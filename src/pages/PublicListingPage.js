@@ -10,8 +10,11 @@ const EMPTY = {
   full_name: '', email: '', phone: '', current_address: '', move_in_date: '', occupants: '',
   pets: '', smoker: '',
   current_landlord_name: '', current_landlord_phone: '', years_at_current: '',
-  reference_name: '', reference_phone: '', message: '', consent: false, website: '',
+  references: [], message: '', consent: false, website: '',
 };
+
+// Extra references beyond the current landlord, added one line at a time.
+const MAX_REFERENCES = 5;
 
 export default function PublicListingPage() {
   const { slug } = useParams();
@@ -61,6 +64,18 @@ export default function PublicListingPage() {
     })();
   }, [slug]);
 
+  const addReference = () => {
+    if (form.references.length >= MAX_REFERENCES) return;
+    setForm({ ...form, references: [...form.references, { name: '', phone: '' }] });
+    // Focus the new name field once it's on screen.
+    const next = form.references.length;
+    setTimeout(() => { const el = document.getElementById(`ap-ref-${next}`); if (el) el.focus(); }, 0);
+  };
+  const setReference = (i, k) => (e) => setForm({
+    ...form,
+    references: form.references.map((r, j) => (j === i ? { ...r, [k]: e.target.value } : r)),
+  });
+  const removeReference = (i) => setForm({ ...form, references: form.references.filter((_, j) => j !== i) });
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   const submit = async (e) => {
@@ -69,7 +84,10 @@ export default function PublicListingPage() {
     if (!form.consent) { setFormError(t('publicListing.needConsent')); return; }
     setSending(true);
     try {
-      await api(`/api/public/listings/${encodeURIComponent(slug)}/apply`, { method: 'POST', auth: 'none', body: { ...form, lang } });
+      const references = form.references
+        .map((r) => ({ name: r.name.trim(), phone: r.phone.trim() }))
+        .filter((r) => r.name || r.phone);
+      await api(`/api/public/listings/${encodeURIComponent(slug)}/apply`, { method: 'POST', auth: 'none', body: { ...form, references, lang } });
       setSent(true);
       window.scrollTo({ top: document.getElementById('apply').offsetTop - 20, behavior: 'smooth' });
     } catch (err) {
@@ -203,9 +221,27 @@ export default function PublicListingPage() {
                   <div className="pd-field"><label htmlFor="ap-ll">{t('publicListing.f_current_landlord')}</label><input id="ap-ll" className="pd-input" value={form.current_landlord_name} onChange={set('current_landlord_name')} /></div>
                   <div className="pd-field"><label htmlFor="ap-llp">{t('publicListing.f_current_landlord_phone')}</label><input id="ap-llp" type="tel" className="pd-input" value={form.current_landlord_phone} onChange={set('current_landlord_phone')} /></div>
                   <div className="pd-field"><label htmlFor="ap-years">{t('publicListing.f_years_at_current')}</label><input id="ap-years" className="pd-input" value={form.years_at_current} onChange={set('years_at_current')} /></div>
-                  <div className="pd-field"><label htmlFor="ap-ref">{t('publicListing.f_reference')}</label><input id="ap-ref" className="pd-input" value={form.reference_name} onChange={set('reference_name')} /></div>
-                  <div className="pd-field"><label htmlFor="ap-refp">{t('publicListing.f_reference_phone')}</label><input id="ap-refp" type="tel" className="pd-input" value={form.reference_phone} onChange={set('reference_phone')} /></div>
+                  {form.references.map((r, i) => (
+                    <React.Fragment key={i}>
+                      <div className="pd-field"><label htmlFor={`ap-ref-${i}`}>{t('publicListing.f_reference_n', { n: i + 1 })}</label><input id={`ap-ref-${i}`} className="pd-input" value={r.name} onChange={setReference(i, 'name')} /></div>
+                      <div className="pd-field"><label htmlFor={`ap-refp-${i}`}>{t('publicListing.f_reference_phone')}</label><input id={`ap-refp-${i}`} type="tel" className="pd-input" value={r.phone} onChange={setReference(i, 'phone')} /></div>
+                      <div className="pd-pub-ref-remove">
+                        <button type="button" className="pd-pub-ref-x" onClick={() => removeReference(i)} aria-label={t('publicListing.removeReference', { n: i + 1 })}>
+                          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                          <span>{t('publicListing.remove')}</span>
+                        </button>
+                      </div>
+                    </React.Fragment>
+                  ))}
                 </div>
+                {form.references.length < MAX_REFERENCES && (
+                  <button type="button" className="pd-pub-add-ref" onClick={addReference}>
+                    <span className="pd-pub-add-ref-plus" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+                    </span>
+                    {t('publicListing.addReference')}
+                  </button>
+                )}
 
                 <h3>{t('publicListing.otherTitle')}</h3>
                 <div className="pd-pub-grid">

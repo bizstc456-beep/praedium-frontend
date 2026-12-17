@@ -206,7 +206,12 @@ function Applications({ listing, onCounts }) {
                       <div><dt>{t('listings.f_phone')}</dt><dd><a href={`tel:${a.phone}`}>{a.phone}</a></dd></div>
                       {d.current_address && <div><dt>{t('listings.f_current_address')}</dt><dd>{d.current_address}</dd></div>}
                       {(d.current_landlord_name || d.current_landlord_phone) && <div><dt>{t('listings.f_current_landlord')}</dt><dd>{[d.current_landlord_name, d.current_landlord_phone, d.years_at_current].filter(Boolean).join(' · ')}</dd></div>}
-                      {(d.reference_name || d.reference_phone) && <div><dt>{t('listings.f_reference')}</dt><dd>{[d.reference_name, d.reference_phone].filter(Boolean).join(' · ')}</dd></div>}
+                      {(Array.isArray(d.references) && d.references.length
+                        ? d.references
+                        : ((d.reference_name || d.reference_phone) ? [{ name: d.reference_name, phone: d.reference_phone }] : [])
+                      ).map((r, i) => (
+                        <div key={`ref-${i}`}><dt>{t('listings.f_reference')}{i > 0 || (Array.isArray(d.references) && d.references.length > 1) ? ` ${i + 1}` : ''}</dt><dd>{[r.name, r.phone].filter(Boolean).join(' · ')}</dd></div>
+                      ))}
                       {d.pets && <div><dt>{t('listings.f_pets')}</dt><dd>{d.pets}</dd></div>}
                       {d.smoker && <div><dt>{t('listings.f_smoker')}</dt><dd>{d.smoker === 'yes' ? t('listings.yes') : t('listings.no')}</dd></div>}
                       {d.message && <div className="pd-app-wide"><dt>{t('listings.f_message')}</dt><dd>{d.message}</dd></div>}
