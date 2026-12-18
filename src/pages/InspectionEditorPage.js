@@ -78,6 +78,7 @@ export default function InspectionEditorPage() {
   const timer = useRef(null);
   const latest = useRef(null);
   const resetOk = useRef(false);
+  const dirty = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -101,6 +102,10 @@ export default function InspectionEditorPage() {
     clearTimeout(timer.current);
     const cur = latest.current;
     if (!cur) return null;
+    // Nothing typed since the last save: don't save again. A needless save
+    // after someone signed would erase their signature.
+    if (!dirty.current) return cur;
+    dirty.current = false;
     setSaveState('saving');
     try {
       const data = await api(`/api/inspections/${cur.id}`, {
@@ -115,6 +120,7 @@ export default function InspectionEditorPage() {
       setSaveState('saved');
       return data.inspection;
     } catch (err) {
+      dirty.current = true;
       setError(err.message);
       setSaveState('dirty');
       return null;
@@ -130,6 +136,7 @@ export default function InspectionEditorPage() {
     }
     setInsp(next);
     latest.current = next;
+    dirty.current = true;
     setSaveState('dirty');
     clearTimeout(timer.current);
     timer.current = setTimeout(flush, anySigned ? 0 : 1200);
