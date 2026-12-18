@@ -16,7 +16,7 @@ const HEARD_ABOUT_OPTIONS = ['google', 'facebook', 'instagram', 'linkedin', 'vid
 const HEARD_ABOUT_WITH_DETAIL = ['word_of_mouth', 'professional', 'podcast_event', 'facebook', 'other'];
 
 export default function RegisterPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -87,6 +87,7 @@ export default function RegisterPage() {
           password,
           name,
           phone,
+          preferred_language: String(i18n.language || '').startsWith('en') ? 'en' : 'fr',
           ...(referredByCode ? { referred_by_code: referredByCode } : {}),
           ...(getPartner() ? { partner_code: getPartner() } : {}),
           heard_about: heardAbout,
